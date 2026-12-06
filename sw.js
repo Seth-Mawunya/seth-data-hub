@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return; // bridge, Paystack, fonts: straight to network
-  if (//admin(.html)?$/.test(url.pathname)) return; // owner page: always live
+  if (url.pathname.endsWith("/admin") || url.pathname.endsWith("/admin.html")) return; // owner page: always live
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok && !res.redirected) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === "navigate" ? "./" : req, copy)); }

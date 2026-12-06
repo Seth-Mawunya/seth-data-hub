@@ -523,7 +523,7 @@ dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
         <button class="btn btn-k btn-block" id="buyGo" type="submit">Pay with MoMo</button>
       </form>
       <a class="btn btn-k btn-block" id="afaGo" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener" hidden>Continue to registration</a>
-      <p class="sh-fine" id="buyFine"><svg><use href="#i-shield"/></svg>Secure payment by Paystack. Data is sent automatically.</p>
+      <p class="sh-fine" id="buyFine"><svg><use href="#i-shield"/></svg>Secure payment by Paystack (small fee of about 2% added). Data is sent automatically.</p>
       <a class="sh-help" id="buyFallback" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Having trouble? <u>Buy on the store instead</u></a>
     </section>
 
@@ -676,7 +676,7 @@ function openBuy(id, g){
   $("shPr").textContent = cedi(it[1]);
   $("buyCaution").hidden = true;
   $("buyForm").hidden = !!n.reg; $("afaGo").hidden = !n.reg;
-  $("buyFine").innerHTML = n.reg ? '<svg><use href="#i-shield"/></svg>Registration needs your ID details, so it opens on the store.' : '<svg><use href="#i-shield"/></svg>Secure payment by Paystack. Data is sent automatically.';
+  $("buyFine").innerHTML = n.reg ? '<svg><use href="#i-shield"/></svg>Registration needs your ID details, so it opens on the store.' : '<svg><use href="#i-shield"/></svg>Secure payment by Paystack (small fee of about 2% added). Data is sent automatically.';
   buyGo.innerHTML = `Pay ${cedi(it[1])} with MoMo`; buyGo.removeAttribute("aria-busy"); delete buyGo.dataset.label;
   buyPhone.value = buyPhone.value || saved();
   networkHint();

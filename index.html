@@ -21,6 +21,7 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body:has(dialog[open]){overflow:hidden}
@@ -203,6 +204,36 @@ dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
 .sh-tip a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .sh-help{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--muted);padding:14px 0 2px}
 .sh-help u{text-underline-offset:3px;color:var(--ink)}
+.pane[hidden]{display:none}
+.sh-h{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.2;margin:4px 56px 4px 0}
+.sh-sub{color:var(--muted);font-size:14.5px;margin-bottom:16px}
+.fl{display:block;font-weight:700;font-size:14px;margin:18px 0 8px}
+.in{width:100%;height:58px;border:2px solid var(--line);border-radius:16px;padding:0 16px;font:inherit;font-size:22px;font-weight:700;letter-spacing:2px;color:var(--ink);background:#fffdf5;outline:none;transition:border-color .15s,box-shadow .15s}
+.in::placeholder{color:#c9bf9f;font-weight:600}
+.in:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(255,200,20,.45)}
+.in[aria-invalid=true]{border-color:var(--red)}
+.hint{min-height:20px;font-size:13px;color:var(--muted);margin:6px 2px 12px}
+.hint.warn{color:#9a5b00}
+.hint.err{color:#b3141b;font-weight:600}
+.caution{background:#fff7e0;border:2px solid #f5c54a;border-radius:16px;padding:14px;margin-bottom:14px}
+.caution[hidden]{display:none}
+.caution b{display:block;font-size:15px;margin-bottom:4px}
+.caution p{font-size:14px;color:#5b4300;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.row2 .btn{min-height:48px;font-size:15px}
+.btn[aria-busy=true]{opacity:.85;pointer-events:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sh-fine{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:12px;text-align:center}
+.sh-fine svg{width:14px;height:14px;flex:0 0 auto}
+.result{margin-top:14px}
+.result:empty{display:none}
+.res-card{border-radius:16px;padding:14px 16px;background:var(--cream);font-size:14.5px;line-height:1.5}
+.res-card.ok{background:#e9f9ef;color:#0f5f31}
+.res-card.bad{background:#fff1f1;color:#8a1218}
+.res-card b{display:block;font-size:16px;margin-bottom:2px}
+.res-lines{list-style:none;display:grid;gap:6px;max-height:42vh;overflow:auto;margin-top:6px}
+.res-lines li{background:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -307,7 +338,7 @@ dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
       <a class="link" href="#how">How it works</a>
       <a class="link" href="#help">Help</a>
       <a class="link" href="#agent">Become an agent</a>
-      <a class="btn btn-y" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data</a>
+      <a class="btn btn-y" href="#prices">Buy data</a>
     </nav>
   </div>
 </header>
@@ -327,7 +358,7 @@ dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
       <h1 id="hero-title">Cheap data,<br><em>big vibes.</em></h1>
       <p class="lead">Stop begging for hotspot. Buy your own data from <b>GH¢5</b>, pay with MoMo and get it in minutes.</p>
       <div class="ctas" id="heroCtas">
-        <a class="btn btn-k" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data now</a>
+        <a class="btn btn-k" href="#prices">Buy data now</a>
         <a class="btn btn-o" href="#prices">See prices</a>
       </div>
       <ul class="trust">
@@ -382,14 +413,14 @@ dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
       <h2 class="t" id="help-title">We've got you</h2>
     </div>
     <div class="cards">
-      <a class="card" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">
+      <a class="card" href="https://smconnect.researchershubgh.com/track-order" target="_blank" rel="noopener" data-action="track">
         <span class="ci"><svg><use href="#i-box"/></svg></span>
-        <div><h3>Track your order</h3><p>Already paid? Open the store and tap <b>Track order</b>.</p></div>
+        <div><h3>Track your order</h3><p>Already paid? Enter your number and see your order status.</p></div>
         <svg class="chev"><use href="#i-chev"/></svg>
       </a>
-      <a class="card wa" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener">
+      <a class="card wa" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener" data-action="verify">
         <span class="ci"><svg><use href="#i-shield"/></svg></span>
-        <div><h3>Can't buy MTN data?</h3><p>Some MTN numbers need verifying first. We do it free on WhatsApp.</p></div>
+        <div><h3>Can't buy MTN data?</h3><p>Check if your MTN number is verified in seconds. If not, we verify it free.</p></div>
         <svg class="chev"><use href="#i-chev"/></svg>
       </a>
       <a class="card wa" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener">
@@ -440,7 +471,7 @@ dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
     <h2 class="t">Data finish? Not on our watch.</h2>
     <p>Top up in a minute, any time of day.</p>
     <div class="stack">
-      <a class="btn btn-k" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data now</a>
+      <a class="btn btn-k" href="#prices">Buy data now</a>
       <a class="btn btn-wa" href="https://wa.me/233206421809" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp 0206421809</a>
     </div>
   </div>
@@ -457,72 +488,119 @@ dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
 <!-- mobile thumb dock -->
 <div class="dock" id="dock" aria-label="Quick actions">
   <a class="dock-wa" href="https://wa.me/233206421809" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg></a>
-  <a class="btn btn-k" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data now</a>
+  <a class="btn btn-k" href="#prices">Buy data now</a>
 </div>
 
 <!-- desktop floating chat -->
 <a class="float-wa" href="https://wa.me/233206421809" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg><span>Chat with us</span></a>
 
-<!-- bundle bottom sheet -->
+<!-- bottom sheet: buy / track / verify -->
 <dialog id="sheet" aria-labelledby="shTitle">
   <div class="sh" id="sh">
     <div class="grab" aria-hidden="true"></div>
-    <button class="sh-x" id="shX" aria-label="Close"><svg><use href="#i-x"/></svg></button>
-    <div class="sh-top">
-      <div>
-        <span class="tag" id="shTag">MTN</span>
-        <h3 id="shTitle">10GB</h3>
-        <div class="sh-net" id="shNet">MTN</div>
+    <button class="sh-x" id="shX" type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+
+    <section class="pane" data-pane="buy">
+      <div class="sh-top">
+        <div>
+          <span class="tag" id="shTag">MTN</span>
+          <h3 id="shTitle">10GB</h3>
+          <div class="sh-net" id="shNet">MTN</div>
+        </div>
+        <div class="sh-pr" id="shPr">GH¢0.00</div>
       </div>
-      <div class="sh-pr" id="shPr">GH¢0.00</div>
-    </div>
-    <ol class="sh-steps">
-      <li><span>In the store, tap <b id="shStepNet">MTN</b>, then <b id="shStepGb">10GB</b>.</span></li>
-      <li><span>Type the number that should get the data. <b>Check it twice.</b></span></li>
-      <li><span>Pay with MoMo. Your data lands in minutes.</span></li>
-    </ol>
-    <div class="sh-tip" id="shTip" hidden><svg><use href="#i-alert"/></svg><span>New MTN number? It may need verifying before it can receive data. <a href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener">Verify free on WhatsApp</a></span></div>
-    <a class="btn btn-k btn-block" id="shGo" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Continue to store</a>
-    <a class="sh-help" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20I%20need%20help%20buying%20data." target="_blank" rel="noopener">Stuck? <u>Ask us on WhatsApp</u></a>
+      <form id="buyForm" novalidate>
+        <div id="buyFields">
+          <label class="fl" for="buyPhone">Number to receive the data</label>
+          <input class="in" id="buyPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-describedby="buyHint" required>
+          <p class="hint" id="buyHint" aria-live="polite">Check it twice. Data sent to a wrong number can't be reversed.</p>
+        </div>
+        <div class="caution" id="buyCaution" role="alert" hidden>
+          <b id="cauTitle">Number not verified</b>
+          <p id="cauMsg"></p>
+          <div class="row2"><button type="button" class="btn btn-o" id="cauNo">Cancel</button><button type="button" class="btn btn-k" id="cauYes">Proceed anyway</button></div>
+        </div>
+        <button class="btn btn-k btn-block" id="buyGo" type="submit">Pay with MoMo</button>
+      </form>
+      <a class="btn btn-k btn-block" id="afaGo" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener" hidden>Continue to registration</a>
+      <p class="sh-fine" id="buyFine"><svg><use href="#i-shield"/></svg>Secure payment by Paystack. Data is sent automatically.</p>
+      <a class="sh-help" id="buyFallback" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Having trouble? <u>Buy on the store instead</u></a>
+    </section>
+
+    <section class="pane" data-pane="track" hidden>
+      <h3 class="sh-h" id="trackTitle">Track your order</h3>
+      <p class="sh-sub">Enter the number the data was sent to.</p>
+      <form id="trackForm" novalidate>
+        <input class="in" id="trackPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-label="Phone number" aria-describedby="trackHint" required>
+        <p class="hint" id="trackHint" aria-live="polite"></p>
+        <button class="btn btn-k btn-block" id="trackGo" type="submit">Check my order</button>
+      </form>
+      <div class="result" id="trackOut" aria-live="polite"></div>
+      <a class="sh-help" href="https://smconnect.researchershubgh.com/track-order" target="_blank" rel="noopener">Open the <u>full tracking page</u></a>
+    </section>
+
+    <section class="pane" data-pane="verify" hidden>
+      <h3 class="sh-h" id="verifyTitle">Check an MTN number</h3>
+      <p class="sh-sub">Some MTN numbers must be verified before they can receive data. Check yours in seconds.</p>
+      <form id="verifyForm" novalidate>
+        <input class="in" id="verifyPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-label="MTN number" aria-describedby="verifyHint" required>
+        <p class="hint" id="verifyHint" aria-live="polite"></p>
+        <button class="btn btn-k btn-block" id="verifyGo" type="submit">Check number</button>
+      </form>
+      <div class="result" id="verifyOut" aria-live="polite"></div>
+      <a class="sh-help" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener">Need it verified? <u>We do it free on WhatsApp</u></a>
+    </section>
   </div>
 </dialog>
 
 <script>
+const BRIDGE = "https://seth-data-hub-bridge.eth--ata--ub--ridge.workers.dev";
 const STORE = "https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C";
+const WA_VERIFY = "https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20";
+// [gb, price, store package id]  (prices refresh live from the store on load)
 const NETS = [
-  {id:"mtn", name:"MTN", short:"MTN", tag:"mtn", items:[[1,5.00],[2,9.50],[3,15.50],[4,20.50],[5,25.50],[6,28.50],[7,34.50],[8,38.00],[10,45.50],[15,67.50],[20,88.00],[25,109.50],[30,132.00],[40,171.99],[50,215.01],[100,426.00]], hot:[1,10,20]},
-  {id:"ishare", name:"AT iShare", short:"AT", tag:"at", items:[[1,5.50],[2,10.50],[3,16.00],[4,21.00],[5,26.50],[6,31.50],[7,36.00],[8,41.00],[10,51.00],[12,61.50],[15,75.00],[20,84.50]], hot:[5,10]},
-  {id:"bigtime", name:"AT BigTime", short:"AT", tag:"at", note:"Big bundles for heavy users", items:[[20,66.00],[30,75.50],[40,92.50],[50,105.50],[60,117.00],[80,156.00],[100,191.00],[200,348.99]], hot:[100]},
-  {id:"telecel", name:"Telecel", short:"TEL", tag:"tel", items:[[5,23.50],[10,42.00],[15,63.50],[20,82.50],[25,100.00],[30,120.00],[35,143.00],[40,160.99],[50,196.99],[100,377.02]], hot:[10,20]},
-  {id:"afa", name:"MTN AFA", short:"AFA", tag:"afa", noPer:true, items:[[1,16.50]], hot:[]}
+  {id:"mtn", name:"MTN", short:"MTN", tag:"mtn", nid:3, items:[[1,5.00,36125],[2,9.50,36126],[3,15.50,36127],[4,20.50,36128],[5,25.50,36129],[6,28.50,36130],[7,34.50,36152],[8,38.00,36153],[10,45.50,36154],[15,67.50,36155],[20,88.00,36156],[25,109.50,36157],[30,132.00,36158],[40,171.99,36159],[50,215.01,36160],[100,426.00,36161]], hot:[1,10,20]},
+  {id:"ishare", name:"AT iShare", short:"AT", tag:"at", nid:1, items:[[1,5.50,36140],[2,10.50,36141],[3,16.00,36142],[4,21.00,36143],[5,26.50,36144],[6,31.50,36145],[7,36.00,36146],[8,41.00,36147],[10,51.00,36148],[12,61.50,36149],[15,75.00,36150],[20,84.50,36151]], hot:[5,10]},
+  {id:"bigtime", name:"AT BigTime", short:"AT", tag:"at", nid:4, note:"Big bundles for heavy users", items:[[20,66.00,36132],[30,75.50,36133],[40,92.50,36134],[50,105.50,36135],[60,117.00,36136],[80,156.00,36137],[100,191.00,36138],[200,348.99,36139]], hot:[100]},
+  {id:"telecel", name:"Telecel", short:"TEL", tag:"tel", nid:2, items:[[5,23.50,36162],[10,42.00,36163],[15,63.50,36164],[20,82.50,36165],[25,100.00,36166],[30,120.00,36167],[35,143.00,36168],[40,160.99,36169],[50,196.99,36170],[100,377.02,36171]], hot:[10,20]},
+  {id:"afa", name:"MTN AFA", short:"AFA", tag:"afa", nid:5, reg:true, items:[[0,16.50,36131]], hot:[]}
 ];
 const POP = [["mtn",1],["mtn",10],["mtn",20],["ishare",10],["bigtime",100],["telecel",20]];
+const PFX = {mtn:["024","025","053","054","055","059"], at:["026","027","056","057"], tel:["020","050"]};
+const GROUP = {mtn:"mtn", afa:"mtn", ishare:"at", bigtime:"at", telecel:"tel"};
+const GROUP_NAME = {mtn:"an MTN", at:"an AT", tel:"a Telecel"};
 const $ = id => document.getElementById(id);
-const cedi = p => "GH¢" + p.toFixed(2);
+const cedi = p => "GH¢" + Number(p).toFixed(2);
 const net = id => NETS.find(n => n.id === id);
-const price = (n, g) => n.items.find(i => i[0] === g)[1];
+const item = (n, g) => n.items.find(i => i[0] === g);
 const chev = '<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>';
+const sizeHtml = (n, g) => n.reg ? 'AFA<small>reg</small>' : `${g}<small>GB</small>`;
+const label = (n, g) => n.reg ? "AFA registration" : `${g}GB`;
 
 /* popular strip */
-$("pop").innerHTML = POP.map(([id, g]) => { const n = net(id), p = price(n, g);
-  return `<a class="pc" href="${STORE}" target="_blank" rel="noopener" data-net="${id}" data-gb="${g}" aria-label="${n.name} ${g}GB for ${cedi(p)}"><span class="tag ${n.tag}">${n.short}</span><span class="gb">${g}<small>GB</small></span><span class="nm">${n.name}</span><span class="pr">${cedi(p)}</span></a>`;
-}).join("");
+function renderPop(){
+  $("pop").innerHTML = POP.map(([id, g]) => { const n = net(id), it = item(n, g); if (!it) return "";
+    return `<a class="pc" href="${STORE}" target="_blank" rel="noopener" data-net="${id}" data-gb="${g}" aria-label="${n.name} ${g}GB for ${cedi(it[1])}"><span class="tag ${n.tag}">${n.short}</span><span class="gb">${g}<small>GB</small></span><span class="nm">${n.name}</span><span class="pr">${cedi(it[1])}</span></a>`;
+  }).join("");
+}
 
 /* tabs + list */
 const tabs = $("tabs"), list = $("list"), bar = $("tabsBar");
+let current = "mtn";
 tabs.innerHTML = NETS.map(n => `<button role="tab" id="tab-${n.id}" data-id="${n.id}" data-tag="${n.tag}" aria-controls="list" aria-selected="false" tabindex="-1"><i aria-hidden="true"></i>${n.name}</button>`).join("");
 
 function show(id, user){
+  current = id;
   const n = net(id);
   [...tabs.children].forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
   list.setAttribute("aria-labelledby", "tab-" + id);
-  const per = n.items.map(([g,p]) => p/g), best = n.items.length > 2 ? per.indexOf(Math.min(...per)) : -1;
+  const per = n.items.map(([g,p]) => g ? p/g : Infinity), best = n.items.length > 2 ? per.indexOf(Math.min(...per)) : -1;
   const from = Math.min(...n.items.map(i => i[1]));
-  $("netSum").textContent = `${n.name}: ${n.items.length} bundle${n.items.length > 1 ? "s" : ""}, from ${cedi(from)}` + (n.note ? `. ${n.note}.` : "");
+  $("netSum").textContent = n.reg ? "MTN AFA registration. You'll need your ID details." : `${n.name}: ${n.items.length} bundles, from ${cedi(from)}` + (n.note ? `. ${n.note}.` : "");
   list.innerHTML = n.items.map(([g,p], i) => {
     const pill = n.hot.includes(g) ? '<span class="pill">Popular</span>' : i === best ? '<span class="pill best">Best value</span>' : "";
-    const perTxt = n.noPer ? n.name : `${cedi(p/g)}/GB`;
-    return `<a class="row" href="${STORE}" target="_blank" rel="noopener" data-net="${id}" data-gb="${g}" aria-label="${n.name} ${g}GB for ${cedi(p)}"><span class="sz">${g}<small>GB</small></span><span class="mid">${pill}<span class="per">${perTxt}</span></span><span class="pr">${cedi(p)}</span>${chev}</a>`;
+    const perTxt = n.reg ? "One-time registration" : `${cedi(p/g)}/GB`;
+    return `<a class="row" href="${STORE}" target="_blank" rel="noopener" data-net="${id}" data-gb="${g}" aria-label="${n.name} ${label(n,g)} for ${cedi(p)}"><span class="sz">${sizeHtml(n,g)}</span><span class="mid">${pill}<span class="per">${perTxt}</span></span><span class="pr">${cedi(p)}</span>${chev}</a>`;
   }).join("");
   if (user){
     const btn = $("tab-" + id);
@@ -537,43 +615,169 @@ tabs.addEventListener("keydown", e => {
   const bs = [...tabs.children], i = bs.indexOf(document.activeElement), nb = bs[(i + k + bs.length) % bs.length];
   nb.focus(); show(nb.dataset.id, true); e.preventDefault();
 });
-show("mtn");
+renderPop(); show("mtn");
+
+/* live prices from the store (keeps the page in sync when prices change) */
+fetch(BRIDGE + "/packages").then(r => r.json()).then(d => {
+  if (!d.ok || !d.packages || !d.packages.length) return;
+  NETS.forEach(n => {
+    const fresh = d.packages.filter(p => p.network_id === n.nid).map(p => [n.reg ? 0 : p.gb, p.price, p.id]).sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+    if (fresh.length) n.items = fresh;
+  });
+  renderPop(); show(current);
+}).catch(() => {});
 
 /* sticky shadow */
-let tick=false;
+let tick = false;
 addEventListener("scroll", () => { if (tick) return; tick = true; requestAnimationFrame(() => {
   const t = bar.getBoundingClientRect().top, sec = $("prices").getBoundingClientRect();
   bar.classList.toggle("stuck", t <= parseFloat(getComputedStyle(bar).top) + 1 && sec.bottom > bar.offsetHeight + 40 && sec.top < 0); tick = false; }); }, {passive:true});
 
-/* bottom sheet */
+/* ---------- sheet ---------- */
 const sheet = $("sheet"), sh = $("sh");
-function openSheet(id, g){
-  const n = net(id), p = price(n, g);
-  $("shTag").textContent = n.short; $("shTag").className = "tag " + n.tag;
-  $("shTitle").textContent = g + "GB"; $("shNet").textContent = n.name;
-  $("shPr").textContent = cedi(p); $("shStepNet").textContent = n.name; $("shStepGb").textContent = g + "GB";
-  $("shTip").hidden = !id.startsWith("mtn") && id !== "afa";
+const canModal = typeof sheet.showModal === "function";
+const saved = () => { try { return localStorage.getItem("sdh_phone") || ""; } catch { return ""; } };
+const save = p => { try { localStorage.setItem("sdh_phone", p); } catch {} };
+const digits = v => v.replace(/\D/g, "").slice(0, 10);
+function openPane(name, labelId){
+  document.querySelectorAll(".pane").forEach(p => p.hidden = p.dataset.pane !== name);
+  sheet.setAttribute("aria-labelledby", labelId);
   sh.style.transform = "";
-  sheet.showModal();
-  $("shGo").focus({preventScroll:true});
+  if (!sheet.open) sheet.showModal();
 }
+function busy(btn, on, text){
+  if (on){ btn.dataset.label = btn.innerHTML; btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${text}`; btn.setAttribute("aria-busy", "true"); }
+  else if (btn.dataset.label){ btn.innerHTML = btn.dataset.label; btn.removeAttribute("aria-busy"); }
+}
+function hint(el, text, kind){ el.textContent = text; el.className = "hint" + (kind ? " " + kind : ""); }
+async function post(path, body){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+  try { const r = await fetch(BRIDGE + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:ctl.signal}); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+
+/* buy */
+let sel = null;
+const buyPhone = $("buyPhone"), buyHint = $("buyHint"), buyGo = $("buyGo");
+const DEFAULT_HINT = "Check it twice. Data sent to a wrong number can't be reversed.";
+function networkHint(){
+  const v = digits(buyPhone.value);
+  buyPhone.removeAttribute("aria-invalid");
+  if (v.length < 10 || !sel) return hint(buyHint, DEFAULT_HINT);
+  const want = GROUP[sel.net], have = Object.keys(PFX).find(k => PFX[k].includes(v.slice(0,3)));
+  if (have && have !== want) hint(buyHint, `That looks like ${GROUP_NAME[have]} number. ${net(sel.net).name} data only works on ${GROUP_NAME[want]} number.`, "warn");
+  else hint(buyHint, DEFAULT_HINT);
+}
+function openBuy(id, g){
+  const n = net(id), it = item(n, g); if (!it) return;
+  sel = {net:id, gb:g, price:it[1], pid:it[2]};
+  $("shTag").textContent = n.short; $("shTag").className = "tag " + n.tag;
+  $("shTitle").textContent = n.reg ? "AFA" : g + "GB"; $("shNet").textContent = n.reg ? "MTN AFA registration" : n.name;
+  $("shPr").textContent = cedi(it[1]);
+  $("buyCaution").hidden = true;
+  $("buyForm").hidden = !!n.reg; $("afaGo").hidden = !n.reg;
+  $("buyFine").innerHTML = n.reg ? '<svg><use href="#i-shield"/></svg>Registration needs your ID details, so it opens on the store.' : '<svg><use href="#i-shield"/></svg>Secure payment by Paystack. Data is sent automatically.';
+  buyGo.innerHTML = `Pay ${cedi(it[1])} with MoMo`; buyGo.removeAttribute("aria-busy"); delete buyGo.dataset.label;
+  buyPhone.value = buyPhone.value || saved();
+  networkHint();
+  openPane("buy", "shTitle");
+  if (!n.reg) setTimeout(() => { buyPhone.focus({preventScroll:true}); if (buyPhone.value) buyPhone.select(); }, 320);
+}
+buyPhone.addEventListener("input", () => { buyPhone.value = digits(buyPhone.value); networkHint(); $("buyCaution").hidden = true; });
+
+async function startCheckout(ack){
+  const phone = digits(buyPhone.value);
+  if (phone.length !== 10 || phone[0] !== "0"){ buyPhone.setAttribute("aria-invalid","true"); hint(buyHint, "Enter the full 10-digit number, e.g. 0241234567", "err"); buyPhone.focus(); return; }
+  save(phone);
+  $("buyCaution").hidden = true;
+  busy(buyGo, true, "Starting payment…");
+  try {
+    const d = await post("/checkout", {package_id: sel.pid, phone, ...ack});
+    if (d.ok && d.pay_url){ busy(buyGo, true, "Opening Paystack…"); location.href = d.pay_url; return; }
+    busy(buyGo, false);
+    if (d.caution){
+      $("cauTitle").textContent = d.title || (d.caution === "verification_caution" ? "Number not verified" : "Already ordered recently");
+      $("cauMsg").textContent = d.message || "";
+      $("cauYes").textContent = d.caution === "verification_caution" ? "Proceed anyway" : "Yes, order again";
+      $("cauYes").onclick = () => startCheckout({...ack, [d.caution === "verification_caution" ? "ack_verify" : "ack_dup"]: true});
+      $("buyCaution").hidden = false; $("cauYes").focus();
+      return;
+    }
+    hint(buyHint, d.message || "Payment could not be started. Please try again.", "err");
+  } catch (e) {
+    busy(buyGo, false);
+    hint(buyHint, "Connection problem. Check your data and try again, or use the store link below.", "err");
+  }
+}
+$("buyForm").addEventListener("submit", e => { e.preventDefault(); startCheckout({}); });
+$("cauNo").onclick = () => { $("buyCaution").hidden = true; buyPhone.focus(); };
+
+/* track */
+const trackPhone = $("trackPhone"), trackGo = $("trackGo"), trackOut = $("trackOut");
+function openTrack(){ trackPhone.value = trackPhone.value || saved(); hint($("trackHint"), ""); trackOut.innerHTML = ""; openPane("track", "trackTitle"); setTimeout(() => trackPhone.focus({preventScroll:true}), 320); }
+trackPhone.addEventListener("input", () => { trackPhone.value = digits(trackPhone.value); trackPhone.removeAttribute("aria-invalid"); });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("trackForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const phone = digits(trackPhone.value);
+  if (phone.length !== 10){ trackPhone.setAttribute("aria-invalid","true"); hint($("trackHint"), "Enter the full 10-digit number", "err"); return; }
+  hint($("trackHint"), ""); save(phone); busy(trackGo, true, "Checking…"); trackOut.innerHTML = "";
+  try {
+    const d = await post("/track", {phone});
+    if (!d.ok) throw new Error(d.message);
+    if (!d.found) trackOut.innerHTML = `<div class="res-card"><b>No orders found</b>We couldn't find orders for ${esc(phone)}. Check the number, or chat with us on WhatsApp if you've paid.</div>`;
+    else trackOut.innerHTML = `<div class="res-card ok"><b>Orders for ${esc(phone)}</b><ul class="res-lines">${d.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
+  } catch (err) {
+    trackOut.innerHTML = `<div class="res-card bad"><b>Couldn't check right now</b>Please try again, or open the full tracking page below.</div>`;
+  } finally { busy(trackGo, false); }
+});
+
+/* verify */
+const verifyPhone = $("verifyPhone"), verifyGo = $("verifyGo"), verifyOut = $("verifyOut");
+function openVerify(){ verifyPhone.value = verifyPhone.value || saved(); hint($("verifyHint"), ""); verifyOut.innerHTML = ""; openPane("verify", "verifyTitle"); setTimeout(() => verifyPhone.focus({preventScroll:true}), 320); }
+verifyPhone.addEventListener("input", () => { verifyPhone.value = digits(verifyPhone.value); verifyPhone.removeAttribute("aria-invalid"); });
+$("verifyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const phone = digits(verifyPhone.value);
+  if (phone.length !== 10){ verifyPhone.setAttribute("aria-invalid","true"); hint($("verifyHint"), "Enter the full 10-digit number", "err"); return; }
+  hint($("verifyHint"), ""); busy(verifyGo, true, "Checking…"); verifyOut.innerHTML = "";
+  try {
+    const d = await post("/verify", {phone});
+    const r = d.row; if (!d.ok || !r) throw new Error();
+    let cls = "", title = "Result";
+    if (r.applicable === false){ title = "Not an MTN number"; cls = ""; }
+    else if (r.verified === true || (r.purchase_allowed && !r.caution)){ title = "Good to go"; cls = "ok"; }
+    else { title = "Needs verifying"; cls = "bad"; }
+    const wa = cls === "bad" ? `<a class="btn btn-wa btn-block" style="margin-top:12px" href="${WA_VERIFY}${encodeURIComponent(phone)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
+    verifyOut.innerHTML = `<div class="res-card ${cls}"><b>${title}</b>${esc(r.message || "")}${wa}</div>`;
+  } catch (err) {
+    verifyOut.innerHTML = `<div class="res-card bad"><b>Couldn't check right now</b>Please try again, or ask us on WhatsApp.</div>`;
+  } finally { busy(verifyGo, false); }
+});
+
+/* one click handler for every action on the page */
 document.addEventListener("click", e => {
-  const a = e.target.closest("[data-gb]");
-  if (!a || typeof sheet.showModal !== "function") return;
-  e.preventDefault(); openSheet(a.dataset.net, +a.dataset.gb);
+  if (!canModal) return;
+  const a = e.target.closest("[data-gb], [data-action]");
+  if (!a) return;
+  e.preventDefault();
+  if (a.dataset.action === "track") openTrack();
+  else if (a.dataset.action === "verify") openVerify();
+  else openBuy(a.dataset.net, +a.dataset.gb);
 });
 $("shX").onclick = () => sheet.close();
-$("shGo").addEventListener("click", () => setTimeout(() => sheet.close(), 300));
 sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
-/* swipe down to close */
+/* swipe down to close (from the top of the sheet only, so inputs still work) */
 let y0 = null;
-sh.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; sh.style.transition = "none"; }, {passive:true});
+sh.addEventListener("touchstart", e => { if (e.target.closest("input,button,a,.res-lines")) return; y0 = e.touches[0].clientY; sh.style.transition = "none"; }, {passive:true});
 sh.addEventListener("touchmove", e => { if (y0 === null) return; const d = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${d}px)`; }, {passive:true});
 sh.addEventListener("touchend", e => {
   if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; y0 = null;
   sh.style.transition = "transform .2s";
   if (d > 90){ sh.style.transform = "translateY(100%)"; setTimeout(() => sheet.close(), 180); } else sh.style.transform = "";
 });
+/* back from Paystack: reset any spinning button */
+addEventListener("pageshow", () => [buyGo, trackGo, verifyGo].forEach(b => busy(b, false)));
 
 /* thumb dock: show once the hero buttons scroll away, hide again at the end */
 const dock = $("dock"), seen = new Set();

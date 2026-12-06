@@ -2,7 +2,7 @@
 // even on a weak connection, and shows top-up reminders. Always tries the
 // network first so prices and page updates show straight away. Never touches
 // payment or tracking calls.
-const CACHE = "sdh-v4";
+const CACHE = "sdh-v5";
 const META = "sdh-meta"; // last bundle name and which joke is next
 const BRIDGE = "https://seth-data-hub-bridge.eth--ata--ub--ridge.workers.dev";
 const SHELL = ["./", "manifest.webmanifest", "img/mtn.png", "img/telecel.png", "img/at.png", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon.png"];
@@ -44,22 +44,52 @@ self.addEventListener("fetch", e => {
   );
 });
 
+// Pushes carry no text. Ask the bridge what this one is: a partner offer or
+// a top-up reminder. If the bridge can't be reached, show a reminder.
+async function inbox() {
+  try {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (!sub) return { kind: "remind" };
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch(BRIDGE + "/inbox", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ endpoint: sub.endpoint }), signal: ctl.signal });
+    return await r.json();
+  } catch { return { kind: "remind" }; }
+}
+const ev = (t, k) => fetch(BRIDGE + "/e", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t, k, s: "push" }), keepalive: true }).catch(() => {});
+
+async function showReminder() {
+  let label = "", n = 0;
+  const meta = await caches.open(META).catch(() => null);
+  try { const r = meta && await meta.match("last"); if (r) label = (await r.json()).label || ""; } catch {}
+  try { const r = meta && await meta.match("joke"); if (r) n = (+(await r.text()) || 0); } catch {}
+  if (meta) await meta.put("joke", new Response(String(n + 1))).catch(() => {});
+  const [title, body] = JOKES[n % JOKES.length];
+  await self.registration.showNotification(title, {
+    body: body.replace("{b}", label || "your data"),
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    tag: "topup",
+    data: { url: "./?again=1&s=reminder" },
+    actions: [{ action: "buy", title: "Top me up" }, { action: "later", title: "I still have data" }],
+  });
+}
+
 self.addEventListener("push", e => {
   e.waitUntil((async () => {
-    let label = "", n = 0;
-    const meta = await caches.open(META).catch(() => null);
-    try { const r = meta && await meta.match("last"); if (r) label = (await r.json()).label || ""; } catch {}
-    try { const r = meta && await meta.match("joke"); if (r) n = (+(await r.text()) || 0); } catch {}
-    if (meta) await meta.put("joke", new Response(String(n + 1))).catch(() => {});
-    const [title, body] = JOKES[n % JOKES.length];
-    await self.registration.showNotification(title, {
-      body: body.replace("{b}", label || "your data"),
-      icon: "icons/icon-192.png",
-      badge: "icons/icon-192.png",
-      tag: "topup",
-      data: { url: "./?again=1&s=reminder" },
-      actions: [{ action: "buy", title: "Top me up" }, { action: "later", title: "I still have data" }],
-    });
+    const m = await inbox();
+    if (m.kind === "partner" && m.partner && /^https:\/\//.test(m.partner.link || "")) {
+      const p = m.partner;
+      await self.registration.showNotification(p.title, {
+        body: "Sponsored" + (p.text ? " · " + p.text : ""),
+        icon: p.img || "icons/icon-192.png",
+        badge: "icons/icon-192.png",
+        tag: "partner",
+        data: { partner: p.id, url: p.link },
+      });
+      await ev("pview", p.id);
+      return;
+    }
+    await showReminder();
   })());
 });
 
@@ -72,5 +102,7 @@ async function tellBridge(path) {
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   if (e.action === "later") { e.waitUntil(tellBridge("/remind/later")); return; }
+  const d = e.notification.data || {};
+  if (d.partner) { e.waitUntil(Promise.all([ev("ptap", d.partner), clients.openWindow(d.url)])); return; }
   e.waitUntil(clients.openWindow(new URL(e.notification.data.url, self.registration.scope).href));
 });

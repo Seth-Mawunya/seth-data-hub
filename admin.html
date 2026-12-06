@@ -143,6 +143,11 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
       <div class="pprev" id="pPrev" hidden><img id="pPrevImg" alt=""><span><small class="sp">Sponsored</small><b id="pPrevT"></b><small id="pPrevX"></small></span></div>
       <div class="btns"><button class="btn btn-o" type="button" id="pOff">Remove</button><button class="btn btn-k" type="button" id="pSave">Save partner</button></div>
       <div class="msg" id="pMsg"></div>
+      <p class="sub" style="margin:14px 0 0">The card also pops up once a day when someone opens the site.</p>
+      <label>Send as a notification</label>
+      <p class="sub" style="margin:0 0 8px"><b id="pSubs">0</b> app users get notifications. You can send once every 3 days so they don't switch them off.<span id="pLast"></span></p>
+      <button class="btn btn-o" style="width:100%" type="button" id="pPush">Send to app users</button>
+      <div class="msg" id="pPushMsg"></div>
     </section>
 
     <section class="card">
@@ -206,11 +211,13 @@ async function loadStats(){
   rows($("src"), Object.entries(s).map(([k, v]) => ({name: SRC_NAMES[k] || k, a: v.view, b: v.pay, s: v.view})).sort((x, y) => y.s - x.s), ["Visits", "To pay"]);
   const c = d.config || {};
   if (document.activeElement !== $("aP")) $("aP").value = c.agent_profit ?? 1;
+  $("pSubs").textContent = d.subs || 0;
+  const pc = c.push_campaign; $("pLast").textContent = pc ? ` Last sent ${new Date(pc.at).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}.` : "";
   const p = c.partner;
   if (p){
     const pv = sum("pview", r => r.key === p.id), pt = sum("ptap", r => r.key === p.id);
     $("pStats").hidden = false;
-    $("pStats").innerHTML = `<b>${pv}</b> people saw ${esc(p.title)} &nbsp;·&nbsp; <b>${pt}</b> tapped${pv ? ` (${Math.round(pt / pv * 100)}%)` : ""}<br><small>${days === 1 ? "Today" : `Last ${days} days`}. Screenshot this to show your partner.</small>`;
+    $("pStats").innerHTML = `<b>${pv}</b> views of ${esc(p.title)} &nbsp;·&nbsp; <b>${pt}</b> tapped${pv ? ` (${Math.round(pt / pv * 100)}%)` : ""}<br><small>${days === 1 ? "Today" : `Last ${days} days`}. Screenshot this to show your partner.</small>`;
     if (!$("pTitle").value){
       $("pTitle").value = p.title; $("pText").value = p.text || "";
       $("pLinkIn").value = p.link.replace(/^https:\/\/wa\.me\/233(\d{9})$/, "0$1");
@@ -298,6 +305,14 @@ $("pSave").onclick = async () => {
     const p = d.config.partner || {}; pImg = p.imgv ? `${BRIDGE}/p.img?v=${p.imgv}` : ""; pImgNew = undefined; pPreview();
     $("pMsg").className = "msg"; $("pMsg").textContent = "Partner card is live. It can take a minute to show.";
   } catch (e) { fail(e.message); }
+};
+$("pPush").onclick = async () => {
+  const m = $("pPushMsg");
+  try {
+    const d = await api("/admin/campaign", {});
+    m.className = "msg"; m.textContent = d.left ? `Sending. ${d.sent} sent now, the other ${d.left} get it over the next hour or two.` : `Sent to ${d.sent} app user${d.sent === 1 ? "" : "s"}.`;
+    loadStats().catch(() => {});
+  } catch (e) { m.className = "msg err"; m.textContent = e.message; }
 };
 $("pOff").onclick = async () => {
   try {

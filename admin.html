@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner page | Seth Data Hub</title>
+<meta name="theme-color" content="#FFC814">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--yellow:#FFC814;--ink:#0d0d0d;--cream:#FFF8DD;--line:#EFE4BF;--muted:#5b574b;--red:#b3141b;--green:#0f5f31}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.5;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(560px,100% - 32px);margin-inline:auto}
+header{background:var(--yellow);padding:14px 0 18px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--yellow);display:grid;place-items:center;font-size:13px}
+.lock{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.6px;margin-top:10px}
+.card{background:#fff;border-radius:20px;padding:16px;margin-top:14px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:10px}
+.card p.sub{font-size:13px;color:var(--muted);margin:-6px 0 10px}
+.chips{display:flex;gap:6px;margin-top:12px}
+.chips button{padding:7px 14px;border-radius:999px;background:#fff;font-weight:600;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big div{background:var(--cream);border-radius:14px;padding:10px 8px;text-align:center}
+.big b{display:block;font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:1.2}
+.big small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.big em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--green)}
+.mini{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.mini b{color:var(--ink)}
+.rows{display:grid;gap:6px}
+.r{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--cream)}
+.r span:nth-child(2),.r span:nth-child(3){font-weight:700;min-width:44px;text-align:right}
+.r.h{background:none;font-size:12px;color:var(--muted);padding:0 10px}
+.r.h span{font-weight:600!important}
+.empty{font-size:13.5px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.in{width:100%;height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fffdf5;outline:none;font-size:15px}
+.in:focus{border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:14px;font-weight:700;font-size:15px}
+.btn-k{background:var(--ink);color:#fff}
+.btn-o{background:#fff;border:2px solid var(--ink)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.msg{font-size:13px;margin-top:8px;min-height:18px;color:var(--green);font-weight:600}
+.msg.err{color:var(--red)}
+.link{word-break:break-all;font-size:13.5px;background:var(--cream);border-radius:10px;padding:10px 12px;margin-top:12px;font-weight:600}
+.qr{display:grid;place-items:center;margin-top:12px}
+.qr canvas{width:220px;height:220px;border-radius:12px;image-rendering:pixelated}
+.preview{margin-top:10px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+.preview small{display:block;color:var(--yellow);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="./"><span class="mark">SD</span>Seth Data Hub</a>
+      <button class="lock" id="lock" type="button" hidden>Lock</button>
+    </div>
+    <h1>Owner page</h1>
+    <div class="chips" id="range" hidden>
+      <button type="button" data-days="1" aria-pressed="false">Today</button>
+      <button type="button" data-days="7" aria-pressed="true">7 days</button>
+      <button type="button" data-days="30" aria-pressed="false">30 days</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="card" id="login">
+    <h2>Enter your owner key</h2>
+    <p class="sub">You only do this once on each phone.</p>
+    <input class="in" id="key" type="password" autocomplete="current-password" aria-label="Owner key" required>
+    <div class="msg" id="loginMsg"></div>
+    <button class="btn btn-k" style="width:100%;margin-top:6px" type="submit">Open</button>
+  </form>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>Sales</h2>
+      <div class="big">
+        <div><b id="sV">0</b><small>Visitors</small></div>
+        <div><b id="sT">0</b><small>Tapped a bundle</small></div>
+        <div><b id="sP">0</b><small>Went to pay</small><em id="sRate"></em></div>
+      </div>
+      <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span></div>
+      <p class="sub" style="margin:10px 0 0">"Went to pay" means the Paystack page opened. Check your store dashboard for completed orders.</p>
+    </section>
+
+    <section class="card">
+      <h2>Top bundles</h2>
+      <div class="rows" id="top"></div>
+    </section>
+
+    <section class="card">
+      <h2>Where visitors came from</h2>
+      <div class="rows" id="src"></div>
+    </section>
+
+    <section class="card">
+      <h2>Deal banner</h2>
+      <p class="sub">Shows at the top of the site. Leave the text empty to remove it.</p>
+      <label for="dText">Text</label>
+      <input class="in" id="dText" maxlength="90" placeholder="Weekend deal: 20GB for GH¢85">
+      <label for="dUntil">Ends (optional)</label><input class="in" id="dUntil" type="datetime-local">
+      <label for="dB">Tapping it opens (optional)</label><select class="in" id="dB"><option value="">Nothing</option></select>
+      <div class="preview" id="dPrev" hidden></div>
+      <div class="btns"><button class="btn btn-o" type="button" id="dOff">Remove</button><button class="btn btn-k" type="button" id="dSave">Save banner</button></div>
+      <div class="msg" id="dMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Share a bundle</h2>
+      <p class="sub">The link opens straight to payment. Use a different "Where" for each place so you can see what works.</p>
+      <div class="two">
+        <div><label for="shB">Bundle</label><select class="in" id="shB"></select></div>
+        <div><label for="shS">Where</label><select class="in" id="shS"><option value="status">WhatsApp status</option><option value="chat">WhatsApp chat</option><option value="flyer">Flyer / QR</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="other">Other</option></select></div>
+      </div>
+      <div class="link" id="shL"></div>
+      <div class="qr"><canvas id="qr" width="220" height="220"></canvas></div>
+      <div class="btns"><button class="btn btn-o" type="button" id="shQ">Save QR</button><button class="btn btn-k" type="button" id="shC">Copy link</button></div>
+      <div class="msg" id="shMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Agent earnings example</h2>
+      <p class="sub">Profit per bundle used in the "Earn from data" calculator on the site.</p>
+      <label for="aP">Profit per bundle (GH¢)</label>
+      <input class="in" id="aP" type="number" min="0" max="100" step="0.1" inputmode="decimal">
+      <div class="btns"><span></span><button class="btn btn-k" type="button" id="aSave">Save</button></div>
+      <div class="msg" id="aMsg"></div>
+    </section>
+  </div>
+</main>
+
+<script src="qr.js"></script>
+<script>
+const BRIDGE = "https://seth-data-hub-bridge.eth--ata--ub--ridge.workers.dev";
+const SITE = new URL("./", location.href).href;
+const NAMES = {mtn:"MTN", telecel:"Telecel", ishare:"AT iShare", bigtime:"AT BigTime", afa:"MTN AFA"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const label = k => { if (!k) return "Unknown"; if (k === "afa") return "MTN AFA"; if (k === "agent") return "Agent calculator"; const [n, g] = k.split("-"); return `${NAMES[n] || n} ${g}GB`; };
+const SRC_NAMES = {"":"Direct / unknown", status:"WhatsApp status", chat:"WhatsApp chat", flyer:"Flyer / QR", facebook:"Facebook", tiktok:"TikTok", other:"Other", app:"Home screen app", reminder:"Reminder"};
+let KEY = localStorage.getItem("sdh_admin") || "", days = 7;
+
+async function api(path, body){
+  const r = await fetch(BRIDGE + path, {method: body ? "POST" : "GET", headers: {"X-Admin-Key": KEY, ...(body ? {"Content-Type": "application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 401) throw Object.assign(new Error("Wrong key"), {auth: true});
+  const d = await r.json(); if (!d.ok) throw new Error(d.message || "Failed");
+  return d;
+}
+function rows(el, list, cols){
+  el.innerHTML = list.length
+    ? `<div class="r h"><span></span><span>${cols[0]}</span><span>${cols[1]}</span></div>` + list.map(x => `<div class="r"><span>${esc(x.name)}</span><span>${x.a}</span><span>${x.b}</span></div>`).join("")
+    : `<p class="empty">Nothing yet for this period.</p>`;
+}
+async function loadStats(){
+  const d = await api("/admin/stats?days=" + days);
+  const sum = (t, f = () => true) => d.rows.filter(r => r.type === t && f(r)).reduce((a, r) => a + r.n, 0);
+  const V = sum("view"), T = sum("tap", r => r.key !== "agent"), P = sum("pay");
+  $("sV").textContent = V; $("sT").textContent = T; $("sP").textContent = P;
+  $("sRate").textContent = V ? Math.round(P / V * 100) + "% of visitors" : "";
+  $("sI").textContent = sum("install"); $("sR").textContent = sum("remind"); $("sW").textContent = d.pending;
+  const by = (field, types) => { const m = {}; d.rows.forEach(r => { if (!types.includes(r.type)) return; const k = r[field]; m[k] ||= {tap: 0, pay: 0, view: 0}; m[k][r.type] += r.n; }); return m; };
+  const b = by("key", ["tap", "pay"]);
+  rows($("top"), Object.entries(b).filter(([k]) => k && k !== "agent").map(([k, v]) => ({name: label(k), a: v.tap, b: v.pay, s: v.pay * 1000 + v.tap})).sort((x, y) => y.s - x.s).slice(0, 8), ["Taps", "To pay"]);
+  const s = by("src", ["view", "pay"]);
+  rows($("src"), Object.entries(s).map(([k, v]) => ({name: SRC_NAMES[k] || k, a: v.view, b: v.pay, s: v.view})).sort((x, y) => y.s - x.s), ["Visits", "To pay"]);
+  const c = d.config || {};
+  if (document.activeElement !== $("aP")) $("aP").value = c.agent_profit ?? 1;
+  if (c.banner && !$("dText").value){
+    $("dText").value = c.banner.text || ""; $("dB").value = c.banner.b || "";
+    if (c.banner.until){ const t = new Date(c.banner.until); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); $("dUntil").value = t.toISOString().slice(0, 16); }
+    preview();
+  }
+}
+async function loadBundles(){
+  let list = [];
+  try { const d = await fetch(BRIDGE + "/packages").then(r => r.json()); list = d.packages || []; } catch {}
+  const opts = list.sort((a, b) => a.network_id - b.network_id || a.gb - b.gb).map(p => { const k = p.net === "afa" ? "afa" : `${p.net}-${p.gb}`; return `<option value="${k}">${esc(label(k))}, GH¢${p.price.toFixed(2)}</option>`; }).join("");
+  $("shB").innerHTML = opts; $("dB").innerHTML = `<option value="">Nothing</option>` + opts;
+  const keep = $("shB").querySelector('[value="mtn-10"]'); if (keep) $("shB").value = "mtn-10";
+  makeLink();
+}
+function makeLink(){
+  const k = $("shB").value; if (!k) return;
+  const url = `${SITE}?b=${encodeURIComponent(k)}&s=${$("shS").value}`;
+  $("shL").textContent = url;
+  const q = qrcode(0, "M"); q.addData(url); q.make();
+  const cv = $("qr"), ctx = cv.getContext("2d"), n = q.getModuleCount(), pad = 4, size = 880, cell = Math.floor(size / (n + pad * 2)), off = Math.floor((size - cell * n) / 2);
+  cv.width = cv.height = size; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size); ctx.fillStyle = "#0d0d0d";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+  $("shMsg").textContent = "";
+}
+function preview(){
+  const t = $("dText").value.trim(); $("dPrev").hidden = !t;
+  $("dPrev").innerHTML = esc(t) + ($("dUntil").value ? `<small>Ends ${esc(new Date($("dUntil").value).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}</small>` : "");
+}
+async function saveBanner(text){
+  const until = $("dUntil").value ? new Date($("dUntil").value).getTime() : 0;
+  try {
+    await api("/admin/config", {banner: text ? {text, until, b: $("dB").value} : null});
+    $("dMsg").className = "msg"; $("dMsg").textContent = text ? "Banner is live." : "Banner removed.";
+    if (!text){ $("dText").value = ""; $("dUntil").value = ""; $("dB").value = ""; preview(); }
+  } catch (e) { $("dMsg").className = "msg err"; $("dMsg").textContent = e.message; }
+}
+function showApp(on){ $("login").hidden = on; $("app").hidden = !on; $("range").hidden = !on; $("lock").hidden = !on; }
+async function start(){
+  try { showApp(true); await loadStats(); loadBundles(); }
+  catch (e) { showApp(false); if (e.auth){ localStorage.removeItem("sdh_admin"); $("loginMsg").className = "msg err"; $("loginMsg").textContent = KEY ? "That key didn't work." : ""; } else { $("loginMsg").className = "msg err"; $("loginMsg").textContent = "Can't reach the server. Check your connection."; } }
+}
+$("login").onsubmit = e => { e.preventDefault(); KEY = $("key").value.trim(); localStorage.setItem("sdh_admin", KEY); start(); };
+$("lock").onclick = () => { localStorage.removeItem("sdh_admin"); KEY = ""; $("key").value = ""; showApp(false); };
+$("range").onclick = e => { const b = e.target.closest("[data-days]"); if (!b) return; days = +b.dataset.days; [...$("range").children].forEach(x => x.setAttribute("aria-pressed", x === b)); loadStats().catch(() => {}); };
+$("shB").onchange = $("shS").onchange = makeLink;
+$("shC").onclick = async () => { try { await navigator.clipboard.writeText($("shL").textContent); $("shMsg").textContent = "Link copied."; } catch { $("shMsg").textContent = "Press and hold the link to copy it."; } };
+$("shQ").onclick = () => { const a = document.createElement("a"); a.href = $("qr").toDataURL("image/png"); a.download = `seth-data-${$("shB").value}-qr.png`; a.click(); };
+$("dText").oninput = $("dUntil").oninput = preview;
+$("dSave").onclick = () => saveBanner($("dText").value.trim());
+$("dOff").onclick = () => saveBanner("");
+$("aSave").onclick = async () => { try { await api("/admin/config", {agent_profit: +$("aP").value}); $("aMsg").className = "msg"; $("aMsg").textContent = "Saved."; } catch (e) { $("aMsg").className = "msg err"; $("aMsg").textContent = e.message; } };
+if (KEY) start(); else showApp(false);
+</script>
+</body>
+</html>

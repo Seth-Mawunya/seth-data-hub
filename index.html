@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seth Data Hub | Cheap MTN, AT &amp; Telecel Data in Ghana</title>
+<meta name="description" content="Affordable MTN, AT (iShare & BigTime) and Telecel data bundles from GH¢5. Pay with MoMo and get your data in minutes, day or night.">
+<meta property="og:title" content="Seth Data Hub | Cheap data, big vibes">
+<meta property="og:description" content="MTN, AT and Telecel data from GH¢5. Pay with MoMo, delivered in minutes.">
+<meta name="theme-color" content="#FFC814">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --yellow:#FFC814; --deep:#D99F00; --ink:#0d0d0d; --ink2:#1d1d1d;
+  --red:#E8343C; --cream:#FFF8DD; --line:#EFE4BF; --muted:#5b574b; --brown:#7A5600;
+  --wa:#1FAF56; --blue:#1b4fbf;
+  --gut:20px; --r:20px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body:has(dialog[open]){overflow:hidden}
+a{color:inherit;text-decoration:none}
+a,button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:12px}
+svg{display:block}
+.wrap{width:min(1080px,100% - var(--gut)*2);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600}
+.skip:focus{top:12px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font-weight:700;font-size:16px;white-space:nowrap;transition:transform .12s,box-shadow .12s,background .15s}
+.btn:active{transform:translateY(2px)}
+.btn-k{background:var(--ink);color:#fff;box-shadow:0 4px 0 #000}
+.btn-k:active{box-shadow:0 2px 0 #000}
+.btn-y{background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 var(--deep)}
+.btn-y:active{box-shadow:0 2px 0 var(--deep)}
+.btn-o{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn-wa{background:var(--wa);color:#fff;box-shadow:0 4px 0 #168a43}
+.btn-block{width:100%}
+.ic{width:22px;height:22px;flex:0 0 auto}
+
+/* ---------- header ---------- */
+header{background:var(--yellow);position:relative;z-index:20}
+.bar{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.3px}
+.logo .mark{width:36px;height:36px;border-radius:11px;background:var(--ink);color:var(--yellow);display:grid;place-items:center;font-size:14px}
+nav{display:none}
+.h-wa{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:14px}
+.h-wa .ic{width:18px;height:18px;color:#3ddc7a}
+
+/* ---------- hero ---------- */
+.hero{background:var(--yellow);position:relative;overflow:hidden;padding:12px 0 30px}
+.hero svg.topo{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.hero .wrap{position:relative}
+.kicker{display:inline-flex;gap:6px;align-items:center;background:rgba(13,13,13,.9);color:var(--yellow);font-weight:700;font-size:12px;letter-spacing:1.6px;padding:6px 12px;border-radius:999px;margin-bottom:14px}
+.kicker i{width:7px;height:7px;border-radius:50%;background:#3ddc7a;box-shadow:0 0 0 3px rgba(61,220,122,.25)}
+h1{font-size:clamp(40px,12vw,66px);line-height:1;letter-spacing:-1.8px;font-weight:800}
+h1 em{font-style:normal;background:#fff;padding:2px 10px 4px;border-radius:12px;display:inline-block;transform:rotate(-1.5deg);margin-top:4px}
+.lead{font-size:16.5px;margin:16px 0 22px;color:#2b2617;max-width:470px}
+.ctas{display:flex;gap:10px}
+.ctas .btn-k{flex:1.5}
+.ctas .btn-o{flex:1;border-color:rgba(13,13,13,.85);background:rgba(255,255,255,.7)}
+.trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;list-style:none}
+.trust li{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:rgba(255,255,255,.55);padding:6px 11px 6px 8px;border-radius:999px}
+.trust svg{width:16px;height:16px}
+
+.pop-wrap{margin-top:26px}
+.pop-wrap h2{font-size:13px;letter-spacing:1.6px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.pop-wrap h2 span{font-size:12px;letter-spacing:0;font-weight:600;opacity:.7}
+.ribbon{display:none}
+.pop{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gut)*-1);padding:4px var(--gut) 10px;scroll-padding-inline:var(--gut);scrollbar-width:none}
+.pop::-webkit-scrollbar{display:none}
+.pc{scroll-snap-align:start;flex:0 0 136px;background:#fff;border-radius:18px;padding:12px 14px 14px;box-shadow:0 6px 16px rgba(80,55,0,.16);display:flex;flex-direction:column;gap:2px;transition:transform .12s}
+.pc:active{transform:scale(.97)}
+.pc .gb{font-size:26px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin-top:8px}
+.pc .gb small{font-size:14px;margin-left:1px}
+.pc .nm{font-size:12px;color:var(--muted);font-weight:500}
+.pc .pr{font-size:17px;font-weight:800;margin-top:6px}
+
+.tag{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-width:44px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3px;background:var(--yellow);color:var(--ink)}
+.tag.mtn{background:#FFCC00;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tag.at{background:var(--blue);color:#fff}
+.tag.tel{background:#d9261c;color:#fff}
+.tag.afa{background:#6a2bb8;color:#fff}
+
+/* ---------- sections ---------- */
+section{padding:44px 0}
+.sec-head{margin-bottom:22px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.8px;color:var(--brown)}
+h2.t{font-size:clamp(27px,7.5vw,40px);line-height:1.1;letter-spacing:-1px;font-weight:800;margin:4px 0 8px}
+.sec-head p{color:var(--muted);font-size:15.5px}
+
+/* ---------- prices ---------- */
+#prices{background:var(--cream);padding-top:36px}
+.tabs-bar{position:sticky;top:0;z-index:15;background:var(--cream);margin-inline:calc(var(--gut)*-1);padding:10px 0 8px;transition:box-shadow .2s}
+.tabs-bar.stuck{box-shadow:0 8px 16px -10px rgba(60,40,0,.35)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px var(--gut);scrollbar-width:none;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{scroll-snap-align:start;flex:0 0 auto;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:14.5px;transition:background .15s,border-color .15s,color .15s}
+.tabs button i{width:10px;height:10px;border-radius:50%;background:#FFCC00;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
+.tabs button[data-tag=at] i{background:var(--blue)}
+.tabs button[data-tag=tel] i{background:#d9261c}
+.tabs button[data-tag=afa] i{background:#6a2bb8}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.net-sum{font-size:13.5px;color:var(--muted);padding:8px 0 0;min-height:30px}
+.list{display:grid;gap:10px;margin-top:6px}
+.row{display:grid;grid-template-columns:auto 1fr auto 20px;align-items:center;gap:12px;min-height:68px;background:#fff;border-radius:18px;padding:10px 14px 10px 16px;box-shadow:0 2px 0 var(--line);border:2px solid transparent;transition:transform .12s,border-color .15s}
+.row:active{transform:scale(.985);border-color:var(--yellow)}
+.row .sz{font-size:24px;font-weight:800;letter-spacing:-.8px;line-height:1;min-width:64px}
+.row .sz small{font-size:13px;font-weight:700;margin-left:2px}
+.row .mid{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.row .per{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pill{font-size:10.5px;font-weight:800;letter-spacing:.3px;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff}
+.pill.best{background:#e5f7ec;color:#11713a}
+.row .pr{font-size:17.5px;font-weight:800;text-align:right}
+.row .chev{width:20px;height:20px;color:#b39a4a}
+.prices-foot{margin-top:18px;color:var(--muted);font-size:13px}
+
+/* ---------- steps ---------- */
+.steps{list-style:none;display:grid}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;position:relative;padding-bottom:24px}
+.step:last-child{padding-bottom:0}
+.step:not(:last-child)::before{content:"";position:absolute;left:21px;top:48px;bottom:4px;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 11px)}
+.step b{width:44px;height:44px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:18px;font-weight:800}
+.step h3{font-size:17px;line-height:1.3;margin:9px 0 4px}
+.step p{color:var(--muted);font-size:15px}
+
+/* ---------- help ---------- */
+#help{background:var(--cream)}
+.cards{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:48px 1fr 20px;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--line);transition:transform .12s}
+.card:active{transform:scale(.985)}
+.card .ci{width:48px;height:48px;border-radius:14px;background:var(--yellow);display:grid;place-items:center}
+.card .ci svg{width:24px;height:24px}
+.card.wa .ci{background:#dcf8e6;color:#11713a}
+.card h3{font-size:16px;line-height:1.3}
+.card p{color:var(--muted);font-size:14px;line-height:1.45;margin-top:2px}
+.card .chev{width:20px;height:20px;color:#b39a4a}
+
+/* ---------- agent ---------- */
+.agent{background:var(--ink);color:#fff;border-radius:26px;padding:30px 22px 22px;position:relative;overflow:hidden}
+.agent::after{content:"";position:absolute;right:-90px;top:-90px;width:240px;height:240px;border-radius:50%;border:24px solid rgba(255,200,20,.16);pointer-events:none}
+.agent h2.t{color:#fff;position:relative}
+.agent h2 span{color:var(--yellow)}
+.agent p{color:#cfcfcf;font-size:15.5px;margin-bottom:18px;position:relative}
+.agent ul{list-style:none;display:grid;gap:8px;margin-bottom:20px;position:relative}
+.agent li{background:var(--ink2);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-weight:500;font-size:15px}
+.agent li i{font-style:normal;color:var(--ink);background:var(--yellow);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+
+/* ---------- faq ---------- */
+.faq{display:grid;gap:10px}
+details{background:#fff;border:2px solid var(--line);border-radius:16px;transition:border-color .15s}
+details[open]{border-color:var(--yellow)}
+summary{cursor:pointer;font-weight:700;font-size:15.5px;min-height:58px;padding:14px 16px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:0 0 28px;height:28px;border-radius:50%;background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d0d0d' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg);background-color:var(--yellow)}
+details p{color:var(--muted);padding:0 16px 16px;font-size:15px}
+
+/* ---------- final ---------- */
+.final{background:var(--yellow);text-align:center}
+.final h2.t{margin-bottom:6px}
+.final p{margin-bottom:20px;color:#2b2617}
+.final .stack{display:grid;gap:10px;max-width:420px;margin-inline:auto}
+footer{background:var(--ink);color:#bdbdbd;padding:28px 0 calc(28px + var(--safe-b));font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- bottom dock (mobile) ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;padding:10px var(--gut) calc(10px + var(--safe-b));background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -6px 20px rgba(0,0,0,.08);transform:translateY(110%);transition:transform .25s cubic-bezier(.2,.9,.3,1)}
+.dock.show{transform:none}
+.dock .btn-k{flex:1}
+.dock-wa{flex:0 0 56px;min-height:52px;border-radius:16px;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #168a43}
+.dock-wa .ic{width:26px;height:26px}
+.float-wa{display:none}
+
+/* ---------- bottom sheet ---------- */
+dialog{border:0;padding:0;background:transparent;color:inherit;width:100%;max-width:100%;max-height:100%;margin:auto 0 0}
+dialog::backdrop{background:rgba(13,13,13,.55);backdrop-filter:blur(2px)}
+.sh{background:#fff;border-radius:26px 26px 0 0;padding:8px 20px calc(20px + var(--safe-b));position:relative;touch-action:pan-y}
+dialog[open] .sh{animation:sheetUp .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.grab{width:44px;height:5px;border-radius:9px;background:#d9d3bf;margin:2px auto 14px}
+.sh-x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#f4f1e6}
+.sh-x svg{width:18px;height:18px}
+.sh-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 0 16px;border-bottom:1px dashed var(--line);margin-right:48px}
+.sh-top h3{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1;margin-top:8px}
+.sh-net{font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
+.sh-pr{font-size:24px;font-weight:800;white-space:nowrap}
+.sh-steps{list-style:none;display:grid;gap:12px;margin:18px 0;counter-reset:s}
+.sh-steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;font-size:15px;line-height:1.45}
+.sh-steps li::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--cream);border:2px solid var(--yellow);display:grid;place-items:center;font-weight:800;font-size:13px}
+.sh-tip{display:flex;gap:10px;align-items:flex-start;background:#fff4f4;color:#7d1a1e;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;margin-bottom:16px}
+.sh-tip[hidden]{display:none}
+.sh-tip svg{width:18px;height:18px;flex:0 0 auto;margin-top:1px}
+.sh-tip a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.sh-help{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--muted);padding:14px 0 2px}
+.sh-help u{text-underline-offset:3px;color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ---------- small phones ---------- */
+@media (max-width:359px){
+  :root{--gut:16px}
+  .h-wa span{display:none}
+  .h-wa{width:44px;padding:0;justify-content:center}
+  .row{gap:8px;padding-left:12px}
+  .row .sz{font-size:21px;min-width:54px}
+  .row .pr{font-size:16px}
+  .ctas{flex-direction:column}
+}
+
+/* ---------- tablet ---------- */
+@media (min-width:720px){
+  :root{--gut:32px}
+  .list{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .card{grid-template-columns:1fr;align-content:start;padding:22px}
+  .card .chev{display:none}
+  .steps{grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{grid-template-columns:1fr;background:var(--ink);color:#fff;border-radius:var(--r);padding:24px}
+  .step:last-child{padding-bottom:24px}
+  .step::before{display:none}
+  .step p{color:#c9c9c9}
+  .final .stack{grid-template-columns:1fr 1fr;max-width:520px}
+  .ctas{max-width:420px}
+}
+
+/* ---------- desktop ---------- */
+@media (min-width:960px){
+  header{position:sticky;top:0;background:rgba(13,13,13,.96);backdrop-filter:blur(8px)}
+  .bar{height:66px}
+  .logo{color:#fff}
+  .logo .mark{background:var(--yellow);color:var(--ink)}
+  .logo b{color:var(--yellow)}
+  .h-wa{display:none}
+  nav{display:flex;align-items:center;gap:24px}
+  nav a.link{color:#d8d8d8;font-size:14px;font-weight:500}
+  nav a.link:hover{color:#fff}
+  nav .btn{min-height:42px;padding:0 18px;font-size:14px;border-radius:999px;box-shadow:none}
+  .hero{padding:60px 0 70px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  .lead{font-size:18px}
+  .pop-wrap{margin:0;background:#fff;border-radius:28px;padding:26px 26px 18px;box-shadow:0 22px 40px rgba(80,55,0,.22);position:relative}
+  .pop-wrap h2{color:var(--brown)}
+  .pop-wrap h2 span{display:none}
+  .ribbon{display:block;position:absolute;right:-12px;top:-16px;background:var(--red);color:#fff;font-weight:800;font-size:15px;line-height:1.05;padding:10px 16px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 8px 16px rgba(160,15,23,.3);text-align:center}
+  .pop{display:grid;overflow:visible;margin:0;padding:0;gap:0}
+  .pc{flex:none;box-shadow:none;border-radius:12px;padding:11px 6px;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:12px;border-bottom:1px dashed var(--line)}
+  .pc:last-child{border-bottom:0}
+  .pc:hover{background:var(--cream)}
+  .pc .tag{align-self:center}
+  .pc .gb{font-size:16px;font-weight:600;letter-spacing:0;margin:0}
+  .pc .gb small{font-size:16px}
+  .pc .nm{display:none}
+  .pc .pr{text-align:right;margin:0}
+  section{padding:76px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 34px}
+  .tabs-bar{top:66px;margin:0;display:flex;flex-direction:column;align-items:center}
+  .tabs{justify-content:center;padding:2px}
+  .net-sum{text-align:center}
+  .list{grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .row:hover{border-color:var(--yellow);transform:translateY(-2px)}
+  .prices-foot{text-align:center}
+  .card:hover{transform:translateY(-2px)}
+  .agent{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center;padding:46px}
+  .agent ul{margin:0}
+  .agent .btn{width:auto}
+  .agent-txt{order:0}
+  .faq{max-width:760px;margin:0 auto}
+  .dock{display:none}
+  .float-wa{display:flex;position:fixed;right:22px;bottom:22px;z-index:30;background:var(--wa);color:#fff;border-radius:999px;padding:14px 20px;font-weight:700;font-size:15px;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  dialog{width:460px;margin:auto}
+  .sh{border-radius:26px;padding:24px 26px 26px}
+  .grab{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#prices">Skip to prices</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0d0d0d"/><path fill="none" stroke="#FFC814" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="m7 12.5 3.2 3L17 9"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5v.01"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap bar">
+    <a href="#" class="logo" aria-label="Seth Data Hub home"><span class="mark">SD</span><span>Seth Data <b>Hub</b></span></a>
+    <a class="h-wa" href="https://wa.me/233206421809" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg><span>Help</span></a>
+    <nav aria-label="Main">
+      <a class="link" href="#prices">Prices</a>
+      <a class="link" href="#how">How it works</a>
+      <a class="link" href="#help">Help</a>
+      <a class="link" href="#agent">Become an agent</a>
+      <a class="btn btn-y" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <svg class="topo" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#F5BC00" stroke-width="18" stroke-linejoin="round">
+    <path d="M1050 60c90 40 120 150 60 220s-200 60-250-20 0-170 80-200 70-10 110 0z"/>
+    <path d="M1060-20c150 60 200 220 110 330s-290 100-370-20-10-260 120-310 90-20 140 0z"/>
+    <path d="M1070-100c210 80 280 290 160 440s-390 140-490-20-20-350 160-420 120-30 170 0z"/>
+    <path d="M120 520c80-30 170 20 180 100s-70 140-160 120-130-90-100-160 40-50 80-60z"/>
+    <path d="M110 430c130-50 270 30 290 160s-110 230-260 200-220-150-170-260 70-80 140-100z"/>
+  </g></svg>
+  <div class="wrap">
+    <div>
+      <div class="kicker"><i aria-hidden="true"></i>OPEN 24/7 · MTN · AT · TELECEL</div>
+      <h1 id="hero-title">Cheap data,<br><em>big vibes.</em></h1>
+      <p class="lead">Stop begging for hotspot. Buy your own data from <b>GH¢5</b>, pay with MoMo and get it in minutes.</p>
+      <div class="ctas" id="heroCtas">
+        <a class="btn btn-k" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data now</a>
+        <a class="btn btn-o" href="#prices">See prices</a>
+      </div>
+      <ul class="trust">
+        <li><svg><use href="#i-check"/></svg>Delivered in minutes</li>
+        <li><svg><use href="#i-check"/></svg>Pay with MoMo</li>
+        <li><svg><use href="#i-check"/></svg>No account needed</li>
+      </ul>
+    </div>
+    <div class="pop-wrap">
+      <div class="ribbon" aria-hidden="true">all<br>networks</div>
+      <h2>POPULAR BUNDLES <span aria-hidden="true">Swipe →</span></h2>
+      <div class="pop" id="pop"></div>
+    </div>
+  </div>
+</section>
+
+<section id="prices" aria-labelledby="prices-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">FULL PRICE LIST</div>
+      <h2 class="t" id="prices-title">Pick your bundle</h2>
+      <p>Choose your network, then tap a bundle to buy.</p>
+    </div>
+    <div class="tabs-bar" id="tabsBar">
+      <div class="tabs" role="tablist" aria-label="Network" id="tabs"></div>
+    </div>
+    <p class="net-sum" id="netSum" aria-live="polite"></p>
+    <div class="list" id="list" role="tabpanel" aria-labelledby="prices-title"></div>
+    <p class="prices-foot">Prices in Ghana cedis. The store always shows the current price.</p>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2 class="t" id="how-title">Your data in 3 steps</h2>
+      <p>No waiting for anybody to reply you. Do it yourself in under a minute.</p>
+    </div>
+    <ol class="steps">
+      <li class="step"><b>1</b><div><h3>Pick your bundle</h3><p>Open the store and choose your network and bundle size.</p></div></li>
+      <li class="step"><b>2</b><div><h3>Enter your number</h3><p>Type the number that should get the data. Check it twice; data sent to a wrong number can't be reversed.</p></div></li>
+      <li class="step"><b>3</b><div><h3>Pay with MoMo</h3><p>Pay securely through Paystack. Your data is sent automatically, usually within minutes.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="help" aria-labelledby="help-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">NEED HELP?</div>
+      <h2 class="t" id="help-title">We've got you</h2>
+    </div>
+    <div class="cards">
+      <a class="card" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">
+        <span class="ci"><svg><use href="#i-box"/></svg></span>
+        <div><h3>Track your order</h3><p>Already paid? Open the store and tap <b>Track order</b>.</p></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </a>
+      <a class="card wa" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener">
+        <span class="ci"><svg><use href="#i-shield"/></svg></span>
+        <div><h3>Can't buy MTN data?</h3><p>Some MTN numbers need verifying first. We do it free on WhatsApp.</p></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </a>
+      <a class="card wa" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener">
+        <span class="ci"><svg><use href="#i-wa"/></svg></span>
+        <div><h3>Order not arrived?</h3><p>Send the number, network and bundle on WhatsApp. We'll check it straight away.</p></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="agent" aria-labelledby="agent-title">
+  <div class="wrap">
+    <div class="agent">
+      <div class="agent-txt">
+        <h2 class="t" id="agent-title">Your phone can<br><span>start paying you.</span></h2>
+        <p>Become a Seth Data Hub agent. Get your own data store link, sell to friends and keep the profit on every sale. No shop needed.</p>
+        <a class="btn btn-y btn-block agent-cta-d" href="https://myagentstore.shop/register?ref=D2ZVQ8KE6C" target="_blank" rel="noopener">Register as an agent</a>
+      </div>
+      <ul>
+        <li><i>1</i>Register with the link</li>
+        <li><i>2</i>Share your own store link</li>
+        <li><i>3</i>Customers buy, you earn</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">QUESTIONS</div>
+      <h2 class="t" id="faq-title">Good to know</h2>
+    </div>
+    <div class="faq">
+      <details><summary>How long does delivery take?</summary><p>Most orders arrive within a few minutes. When a network is busy it can take longer. If it's been a while, track your order or message us on WhatsApp.</p></details>
+      <details><summary>How do I pay?</summary><p>You pay on the store with Mobile Money (or card) through Paystack, a secure payment service. Your data is sent automatically once payment goes through.</p></details>
+      <details><summary>Can I buy data for someone else?</summary><p>Yes. Just enter their number at checkout instead of yours. Please check it carefully.</p></details>
+      <details><summary>I typed the wrong number. Can I get it back?</summary><p>Unfortunately no. Once data is sent to a number, the network can't reverse it. Always check the number twice before you pay.</p></details>
+      <details><summary>Which networks do you sell?</summary><p>MTN, AT (iShare and BigTime) and Telecel, from 1GB all the way to 200GB.</p></details>
+      <details><summary>Is it legit?</summary><p>Yes. The data comes straight from the network to your phone, and you can track every order. Try a small 1GB first and see how fast it lands.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="final">
+  <div class="wrap">
+    <h2 class="t">Data finish? Not on our watch.</h2>
+    <p>Top up in a minute, any time of day.</p>
+    <div class="stack">
+      <a class="btn btn-k" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data now</a>
+      <a class="btn btn-wa" href="https://wa.me/233206421809" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>WhatsApp 0206421809</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:#fff">Seth Data Hub</b><br>Affordable data for MTN, AT and Telecel.</div>
+    <div>WhatsApp: <a href="https://wa.me/233206421809" target="_blank" rel="noopener">0206421809</a><br>© <span id="yr">2026</span> Seth Data Hub</div>
+  </div>
+</footer>
+
+<!-- mobile thumb dock -->
+<div class="dock" id="dock" aria-label="Quick actions">
+  <a class="dock-wa" href="https://wa.me/233206421809" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg></a>
+  <a class="btn btn-k" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Buy data now</a>
+</div>
+
+<!-- desktop floating chat -->
+<a class="float-wa" href="https://wa.me/233206421809" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg class="ic"><use href="#i-wa"/></svg><span>Chat with us</span></a>
+
+<!-- bundle bottom sheet -->
+<dialog id="sheet" aria-labelledby="shTitle">
+  <div class="sh" id="sh">
+    <div class="grab" aria-hidden="true"></div>
+    <button class="sh-x" id="shX" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <div class="sh-top">
+      <div>
+        <span class="tag" id="shTag">MTN</span>
+        <h3 id="shTitle">10GB</h3>
+        <div class="sh-net" id="shNet">MTN</div>
+      </div>
+      <div class="sh-pr" id="shPr">GH¢0.00</div>
+    </div>
+    <ol class="sh-steps">
+      <li><span>In the store, tap <b id="shStepNet">MTN</b>, then <b id="shStepGb">10GB</b>.</span></li>
+      <li><span>Type the number that should get the data. <b>Check it twice.</b></span></li>
+      <li><span>Pay with MoMo. Your data lands in minutes.</span></li>
+    </ol>
+    <div class="sh-tip" id="shTip" hidden><svg><use href="#i-alert"/></svg><span>New MTN number? It may need verifying before it can receive data. <a href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener">Verify free on WhatsApp</a></span></div>
+    <a class="btn btn-k btn-block" id="shGo" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Continue to store</a>
+    <a class="sh-help" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20I%20need%20help%20buying%20data." target="_blank" rel="noopener">Stuck? <u>Ask us on WhatsApp</u></a>
+  </div>
+</dialog>
+
+<script>
+const STORE = "https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C";
+const NETS = [
+  {id:"mtn", name:"MTN", short:"MTN", tag:"mtn", items:[[1,5.00],[2,9.50],[3,15.50],[4,20.50],[5,25.50],[6,28.50],[7,34.50],[8,38.00],[10,45.50],[15,67.50],[20,88.00],[25,109.50],[30,132.00],[40,171.99],[50,215.01],[100,426.00]], hot:[1,10,20]},
+  {id:"ishare", name:"AT iShare", short:"AT", tag:"at", items:[[1,5.50],[2,10.50],[3,16.00],[4,21.00],[5,26.50],[6,31.50],[7,36.00],[8,41.00],[10,51.00],[12,61.50],[15,75.00],[20,84.50]], hot:[5,10]},
+  {id:"bigtime", name:"AT BigTime", short:"AT", tag:"at", note:"Big bundles for heavy users", items:[[20,66.00],[30,75.50],[40,92.50],[50,105.50],[60,117.00],[80,156.00],[100,191.00],[200,348.99]], hot:[100]},
+  {id:"telecel", name:"Telecel", short:"TEL", tag:"tel", items:[[5,23.50],[10,42.00],[15,63.50],[20,82.50],[25,100.00],[30,120.00],[35,143.00],[40,160.99],[50,196.99],[100,377.02]], hot:[10,20]},
+  {id:"afa", name:"MTN AFA", short:"AFA", tag:"afa", noPer:true, items:[[1,16.50]], hot:[]}
+];
+const POP = [["mtn",1],["mtn",10],["mtn",20],["ishare",10],["bigtime",100],["telecel",20]];
+const $ = id => document.getElementById(id);
+const cedi = p => "GH¢" + p.toFixed(2);
+const net = id => NETS.find(n => n.id === id);
+const price = (n, g) => n.items.find(i => i[0] === g)[1];
+const chev = '<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>';
+
+/* popular strip */
+$("pop").innerHTML = POP.map(([id, g]) => { const n = net(id), p = price(n, g);
+  return `<a class="pc" href="${STORE}" target="_blank" rel="noopener" data-net="${id}" data-gb="${g}" aria-label="${n.name} ${g}GB for ${cedi(p)}"><span class="tag ${n.tag}">${n.short}</span><span class="gb">${g}<small>GB</small></span><span class="nm">${n.name}</span><span class="pr">${cedi(p)}</span></a>`;
+}).join("");
+
+/* tabs + list */
+const tabs = $("tabs"), list = $("list"), bar = $("tabsBar");
+tabs.innerHTML = NETS.map(n => `<button role="tab" id="tab-${n.id}" data-id="${n.id}" data-tag="${n.tag}" aria-controls="list" aria-selected="false" tabindex="-1"><i aria-hidden="true"></i>${n.name}</button>`).join("");
+
+function show(id, user){
+  const n = net(id);
+  [...tabs.children].forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  list.setAttribute("aria-labelledby", "tab-" + id);
+  const per = n.items.map(([g,p]) => p/g), best = n.items.length > 2 ? per.indexOf(Math.min(...per)) : -1;
+  const from = Math.min(...n.items.map(i => i[1]));
+  $("netSum").textContent = `${n.name}: ${n.items.length} bundle${n.items.length > 1 ? "s" : ""}, from ${cedi(from)}` + (n.note ? `. ${n.note}.` : "");
+  list.innerHTML = n.items.map(([g,p], i) => {
+    const pill = n.hot.includes(g) ? '<span class="pill">Popular</span>' : i === best ? '<span class="pill best">Best value</span>' : "";
+    const perTxt = n.noPer ? n.name : `${cedi(p/g)}/GB`;
+    return `<a class="row" href="${STORE}" target="_blank" rel="noopener" data-net="${id}" data-gb="${g}" aria-label="${n.name} ${g}GB for ${cedi(p)}"><span class="sz">${g}<small>GB</small></span><span class="mid">${pill}<span class="per">${perTxt}</span></span><span class="pr">${cedi(p)}</span>${chev}</a>`;
+  }).join("");
+  if (user){
+    const btn = $("tab-" + id);
+    tabs.scrollTo({left: btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2, behavior: "smooth"});
+    const gap = list.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 8;
+    if (gap < 0) window.scrollBy({top: gap, behavior: "smooth"});
+  }
+}
+tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.id, true); });
+tabs.addEventListener("keydown", e => {
+  const k = {ArrowRight:1, ArrowLeft:-1}[e.key]; if (!k) return;
+  const bs = [...tabs.children], i = bs.indexOf(document.activeElement), nb = bs[(i + k + bs.length) % bs.length];
+  nb.focus(); show(nb.dataset.id, true); e.preventDefault();
+});
+show("mtn");
+
+/* sticky shadow */
+let tick=false;
+addEventListener("scroll", () => { if (tick) return; tick = true; requestAnimationFrame(() => {
+  const t = bar.getBoundingClientRect().top, sec = $("prices").getBoundingClientRect();
+  bar.classList.toggle("stuck", t <= parseFloat(getComputedStyle(bar).top) + 1 && sec.bottom > bar.offsetHeight + 40 && sec.top < 0); tick = false; }); }, {passive:true});
+
+/* bottom sheet */
+const sheet = $("sheet"), sh = $("sh");
+function openSheet(id, g){
+  const n = net(id), p = price(n, g);
+  $("shTag").textContent = n.short; $("shTag").className = "tag " + n.tag;
+  $("shTitle").textContent = g + "GB"; $("shNet").textContent = n.name;
+  $("shPr").textContent = cedi(p); $("shStepNet").textContent = n.name; $("shStepGb").textContent = g + "GB";
+  $("shTip").hidden = !id.startsWith("mtn") && id !== "afa";
+  sh.style.transform = "";
+  sheet.showModal();
+  $("shGo").focus({preventScroll:true});
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-gb]");
+  if (!a || typeof sheet.showModal !== "function") return;
+  e.preventDefault(); openSheet(a.dataset.net, +a.dataset.gb);
+});
+$("shX").onclick = () => sheet.close();
+$("shGo").addEventListener("click", () => setTimeout(() => sheet.close(), 300));
+sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+/* swipe down to close */
+let y0 = null;
+sh.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; sh.style.transition = "none"; }, {passive:true});
+sh.addEventListener("touchmove", e => { if (y0 === null) return; const d = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${d}px)`; }, {passive:true});
+sh.addEventListener("touchend", e => {
+  if (y0 === null) return; const d = e.changedTouches[0].clientY - y0; y0 = null;
+  sh.style.transition = "transform .2s";
+  if (d > 90){ sh.style.transform = "translateY(100%)"; setTimeout(() => sheet.close(), 180); } else sh.style.transform = "";
+});
+
+/* thumb dock: show once the hero buttons scroll away, hide again at the end */
+const dock = $("dock"), seen = new Set();
+const io = new IntersectionObserver(es => {
+  es.forEach(en => en.isIntersecting ? seen.add(en.target) : seen.delete(en.target));
+  dock.classList.toggle("show", seen.size === 0);
+});
+[$("heroCtas"), $("final"), document.querySelector("footer")].forEach(el => io.observe(el));
+
+$("yr").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

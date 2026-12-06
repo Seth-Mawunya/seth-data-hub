@@ -68,6 +68,16 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 .proof{font-size:14px;background:var(--cream);border-radius:12px;padding:10px 12px;margin-bottom:6px}
 .proof b{font-size:18px}
 .pic{display:flex;align-items:center;gap:10px}
+.ref{background:var(--cream);border-radius:14px;padding:12px;margin-top:8px}
+.ref.due{background:#fff3c4;border:2px solid var(--yellow)}
+.ref .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ref .top b{font-size:15px}
+.ref .top span{font-size:13px;font-weight:700}
+.ref small{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+.ref .acts{display:flex;gap:8px;margin-top:10px}
+.ref .acts .btn{min-height:40px;font-size:13.5px;padding:0 14px;flex:1}
+.po{width:100%;border-radius:14px;margin-top:12px;display:block;background:var(--cream)}
+.cap{width:100%;min-height:96px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdf5;font:inherit;font-size:14px;margin-top:10px;resize:vertical}
 .pic .btn{min-height:44px;font-size:14px}
 </style>
 </head>
@@ -104,7 +114,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
         <div><b id="sT">0</b><small>Tapped a bundle</small></div>
         <div><b id="sP">0</b><small>Went to pay</small><em id="sRate"></em></div>
       </div>
-      <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span><span>"I still have data" <b id="sZ">0</b></span><span>Group enquiries <b id="sG">0</b></span><span>Advertiser enquiries <b id="sA">0</b></span></div>
+      <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span><span>"I still have data" <b id="sZ">0</b></span><span>Group enquiries <b id="sG">0</b></span><span>Advertiser enquiries <b id="sA">0</b></span><span>Bigger-bundle switches <b id="sU">0</b></span><span>Invite links shared <b id="sS">0</b></span></div>
       <p class="sub" style="margin:10px 0 0">"Went to pay" means the Paystack page opened. Check your store dashboard for completed orders.</p>
     </section>
 
@@ -128,6 +138,34 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
       <div class="preview" id="dPrev" hidden></div>
       <div class="btns"><button class="btn btn-o" type="button" id="dOff">Remove</button><button class="btn btn-k" type="button" id="dSave">Save banner</button></div>
       <div class="msg" id="dMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Status poster</h2>
+      <p class="sub">Today's live prices as a picture for your WhatsApp status. Post one every day.</p>
+      <div class="two">
+        <div><label for="poNet">Network</label><select class="in" id="poNet"><option value="mtn">MTN</option><option value="telecel">Telecel</option><option value="ishare">AT iShare</option><option value="bigtime">AT BigTime</option></select></div>
+        <div><label for="poFmt">Size</label><select class="in" id="poFmt"><option value="story">Status (tall)</option><option value="square">Post (square)</option></select></div>
+      </div>
+      <canvas class="po" id="po" width="1080" height="1920"></canvas>
+      <div class="btns"><button class="btn btn-o" type="button" id="poSave">Save picture</button><button class="btn btn-k" type="button" id="poShare">Share</button></div>
+      <label for="poCap">Caption</label>
+      <textarea class="cap" id="poCap"></textarea>
+      <div class="btns"><button class="btn btn-o" type="button" id="poNew">Another caption</button><button class="btn btn-k" type="button" id="poCopy">Copy caption</button></div>
+      <div class="msg" id="poMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Invite rewards</h2>
+      <p class="sub">Customers share their own link from the site. When enough friends buy, check those orders in your store dashboard, send the reward, then tap "Mark sent".</p>
+      <div class="two">
+        <div><label for="rG">Friends needed</label><input class="in" id="rG" type="number" min="1" max="50" inputmode="numeric"></div>
+        <div><label for="rR">Reward</label><input class="in" id="rR" maxlength="30" placeholder="1GB free"></div>
+      </div>
+      <div class="btns"><span></span><button class="btn btn-k" type="button" id="rSave">Save</button></div>
+      <div class="msg" id="rMsg"></div>
+      <p class="sub" style="margin:6px 0 0"><b id="rTotal">0</b> customers have an invite link.</p>
+      <div id="refList"></div>
     </section>
 
     <section class="card">
@@ -203,7 +241,11 @@ async function loadStats(){
   $("sV").textContent = V; $("sT").textContent = T; $("sP").textContent = P;
   $("sRate").textContent = V ? Math.round(P / V * 100) + "% of visitors" : "";
   $("sI").textContent = sum("install"); $("sR").textContent = sum("remind"); $("sW").textContent = d.pending;
-  $("sZ").textContent = sum("snooze"); $("sG").textContent = sum("bulk"); $("sA").textContent = sum("adv");
+  $("sZ").textContent = sum("snooze"); $("sG").textContent = sum("bulk"); $("sA").textContent = sum("adv"); $("sU").textContent = sum("up"); $("sS").textContent = sum("refshare");
+  const rc = d.config || {};
+  renderRefs(d.refs || [], rc); $("rTotal").textContent = d.refTotal || 0;
+  if (document.activeElement !== $("rG")) $("rG").value = rc.ref_goal ?? 5;
+  if (document.activeElement !== $("rR") && !$("rR").value) $("rR").value = rc.ref_reward || "1GB free";
   const by = (field, types) => { const m = {}; d.rows.forEach(r => { if (!types.includes(r.type)) return; const k = r[field]; m[k] ||= {tap: 0, pay: 0, view: 0}; m[k][r.type] += r.n; }); return m; };
   const b = by("key", ["tap", "pay"]);
   rows($("top"), Object.entries(b).filter(([k]) => k && k !== "agent").map(([k, v]) => ({name: label(k), a: v.tap, b: v.pay, s: v.pay * 1000 + v.tap})).sort((x, y) => y.s - x.s).slice(0, 8), ["Taps", "To pay"]);
@@ -235,6 +277,7 @@ async function loadStats(){
 async function loadBundles(){
   let list = [];
   try { const d = await fetch(BRIDGE + "/packages").then(r => r.json()); list = d.packages || []; } catch {}
+  PKGS = list.slice(); drawPoster();
   const opts = list.sort((a, b) => a.network_id - b.network_id || a.gb - b.gb).map(p => { const k = p.net === "afa" ? "afa" : `${p.net}-${p.gb}`; return `<option value="${k}">${esc(label(k))}, GH¢${p.price.toFixed(2)}</option>`; }).join("");
   $("shB").innerHTML = opts; $("dB").innerHTML = `<option value="">Nothing</option>` + opts;
   const keep = $("shB").querySelector('[value="mtn-10"]'); if (keep) $("shB").value = "mtn-10";
@@ -320,6 +363,127 @@ $("pOff").onclick = async () => {
     ["pTitle", "pText", "pLinkIn", "pUntil"].forEach(id => $(id).value = ""); pImg = ""; pImgNew = undefined; pPreview(); $("pStats").hidden = true;
     $("pMsg").className = "msg"; $("pMsg").textContent = "Partner card removed.";
   } catch (e) { $("pMsg").className = "msg err"; $("pMsg").textContent = e.message; }
+};
+/* invite rewards */
+function renderRefs(list, c){
+  const goal = c.ref_goal ?? 5, reward = c.ref_reward || "1GB free", by = {};
+  list.forEach(x => { (by[x.code] ||= {phone: x.phone, code: x.code, rewards: x.rewards, hits: []}).hits.push(x); });
+  const people = Object.values(by).sort((a, b) => b.hits.length - a.hits.length);
+  $("refList").innerHTML = people.length ? people.map(p => {
+    const due = p.hits.length >= goal;
+    const wa = "https://wa.me/233" + p.phone.slice(1) + "?text=" + encodeURIComponent(`Hello! ${p.hits.length} of your friends bought data with your Seth Data Hub link. Your ${reward} is on the way. Thank you, keep sharing!`);
+    return `<div class="ref${due ? " due" : ""}"><div class="top"><b>${esc(p.phone)}</b><span>${p.hits.length} of ${goal}${due ? " · reward due" : ""}</span></div>
+      <small>${p.hits.map(h => `${esc(h.buyer)} ${esc(label(h.k))}, ${new Date(h.at).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}`).join(" · ")}${p.rewards ? `<br>Rewarded ${p.rewards} time${p.rewards === 1 ? "" : "s"} before` : ""}</small>
+      ${due ? `<div class="acts"><a class="btn btn-o" href="${wa}" target="_blank" rel="noopener">Message them</a><button class="btn btn-k" type="button" data-reward="${esc(p.code)}">Mark sent</button></div>` : ""}</div>`;
+  }).join("") : `<p class="empty" style="margin-top:8px">No friends have bought with an invite link yet.</p>`;
+}
+$("refList").onclick = async e => {
+  const b = e.target.closest("[data-reward]"); if (!b) return;
+  b.disabled = true;
+  try { await api("/admin/ref-reward", {code: b.dataset.reward}); await loadStats(); }
+  catch (err) { b.disabled = false; $("rMsg").className = "msg err"; $("rMsg").textContent = err.message; }
+};
+$("rSave").onclick = async () => {
+  try { await api("/admin/config", {ref_goal: +$("rG").value, ref_reward: $("rR").value.trim()}); $("rMsg").className = "msg"; $("rMsg").textContent = "Saved. The site shows the new reward within a minute."; loadStats().catch(() => {}); }
+  catch (e) { $("rMsg").className = "msg err"; $("rMsg").textContent = e.message; }
+};
+
+/* status poster: today's live prices as a picture */
+let PKGS = [];
+const PO_NAMES = {mtn: "MTN", telecel: "Telecel", ishare: "AT iShare", bigtime: "AT BigTime"};
+const PO_LOGO = {mtn: "img/mtn.png", telecel: "img/telecel.png", ishare: "img/at.png", bigtime: "img/at.png"};
+const PO_PICK = {mtn: [1, 2, 5, 10, 15, 20, 30, 50], telecel: [5, 10, 15, 20, 30, 50, 100], ishare: [1, 2, 5, 8, 10, 15, 20], bigtime: [20, 30, 50, 80, 100, 200]};
+const PO_HOT = {mtn: [10, 20], telecel: [10], ishare: [10], bigtime: [100]};
+const STATUS_LINK = "https://sethdatahub.pages.dev/?s=status";
+const CAPS = [
+  "Data finish? Don't beg for hotspot. {net} bundles from {from}, pay with MoMo and it lands in minutes.",
+  "Today's {net} prices are here. Pick your bundle, pay with MoMo, done.",
+  "Your data is on its last card? Top up {net} from {from}. Fast, cheap, no stress.",
+  "Cheap {net} data, day or night. Tap the link, choose your bundle, pay with MoMo.",
+  "Stop asking for hotspot. {net} data from {from}, delivered in minutes.",
+  "Weekend loading. Buy your {net} data before it finishes. Prices from {from}.",
+];
+let capN = Math.floor(Math.random() * CAPS.length);
+const imgCache = {};
+const loadImg = src => imgCache[src] ||= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function poRows(id){
+  const all = PKGS.filter(p => p.net === id).sort((a, b) => a.gb - b.gb);
+  const max = $("poFmt").value === "story" ? 8 : 6;
+  let rows = all.filter(p => PO_PICK[id].includes(p.gb));
+  for (const p of all) { if (rows.length >= max) break; if (!rows.includes(p)) rows.push(p); }
+  return rows.sort((a, b) => a.gb - b.gb).slice(0, max);
+}
+function rr(x, X, y, w, h, r){ x.beginPath(); x.roundRect(X, y, w, h, r); x.fill(); }
+async function drawPoster(){
+  const id = $("poNet").value, story = $("poFmt").value === "story", rows = poRows(id);
+  const cv = $("po"), x = cv.getContext("2d"), W = 1080, H = story ? 1920 : 1080;
+  cv.width = W; cv.height = H;
+  await document.fonts.load("800 60px Poppins"); await document.fonts.load("600 30px Poppins");
+  x.fillStyle = "#FFC814"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(0,0,0,.05)"; x.lineWidth = 34;
+  for (const r of [170, 290, 410]) { x.beginPath(); x.arc(W - 40, 60, r, 0, Math.PI * 2); x.stroke(); }
+  const P = 80;
+  x.fillStyle = "#0d0d0d"; rr(x, P, P, 76, 76, 20);
+  x.fillStyle = "#FFC814"; x.font = "800 30px Poppins"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("SD", P + 38, P + 40);
+  x.fillStyle = "#0d0d0d"; x.textAlign = "left"; x.font = "800 36px Poppins"; x.fillText("Seth Data Hub", P + 96, P + 40);
+  const logo = await loadImg(PO_LOGO[id]);
+  const ty = story ? 330 : 270;
+  if (logo) { x.save(); x.beginPath(); x.roundRect(W - P - 150, ty - 120, 150, 150, 32); x.clip(); x.drawImage(logo, W - P - 150, ty - 120, 150, 150); x.restore(); }
+  x.textBaseline = "alphabetic"; x.font = `800 ${story ? 110 : 92}px Poppins`;
+  x.fillText(PO_NAMES[id] + " data", P, ty);
+  x.font = `800 ${story ? 70 : 58}px Poppins`; x.fillText("prices today", P, ty + (story ? 90 : 74));
+  x.font = "600 30px Poppins"; x.fillStyle = "#3d3a30";
+  x.fillText(new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"}), P, ty + (story ? 150 : 124));
+  const cy = ty + (story ? 200 : 160), rh = story ? 124 : 84, ch = rows.length * rh + 40, footH = story ? 300 : 0;
+  x.fillStyle = "#fff"; rr(x, P, cy, W - 2 * P, ch, 36);
+  rows.forEach((p, i) => {
+    const y = cy + 20 + i * rh;
+    if (i % 2 === 0) { x.fillStyle = "#FFF8DD"; rr(x, P + 20, y + 6, W - 2 * P - 40, rh - 12, 20); }
+    x.fillStyle = "#0d0d0d"; x.textBaseline = "middle"; x.textAlign = "left";
+    x.font = `800 ${story ? 56 : 44}px Poppins`; const g = p.gb + "";
+    x.fillText(g, P + 50, y + rh / 2); const gw = x.measureText(g).width;
+    x.font = `800 ${story ? 30 : 24}px Poppins`; x.fillText("GB", P + 56 + gw, y + rh / 2 + 6);
+    if (PO_HOT[id].includes(p.gb)) { const hx = P + 120 + gw; x.fillStyle = "#E8343C"; rr(x, hx, y + rh / 2 - 22, 130, 44, 22); x.fillStyle = "#fff"; x.font = "700 22px Poppins"; x.textAlign = "center"; x.fillText("Popular", hx + 65, y + rh / 2 + 1); }
+    x.fillStyle = "#0d0d0d"; x.textAlign = "right"; x.font = `800 ${story ? 52 : 42}px Poppins`;
+    x.fillText("GH¢" + p.price.toFixed(2), W - P - 50, y + rh / 2);
+  });
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  if (story) {
+    const fy = H - footH;
+    x.fillStyle = "#0d0d0d"; x.fillRect(0, fy, W, footH);
+    const q = qrcode(0, "M"); q.addData(STATUS_LINK); q.make();
+    const n = q.getModuleCount(), qs = 200, cell = Math.floor((qs - 24) / n), qx = W - P - qs, qy = fy + 50, off = Math.floor((qs - cell * n) / 2);
+    x.fillStyle = "#fff"; rr(x, qx, qy, qs, qs, 18); x.fillStyle = "#0d0d0d";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + off + c * cell, qy + off + r * cell, cell, cell);
+    x.fillStyle = "#FFC814"; x.font = "800 44px Poppins"; x.fillText("Buy in seconds", P, fy + 100);
+    x.fillStyle = "#fff"; x.font = "700 36px Poppins"; x.fillText("sethdatahub.pages.dev", P, fy + 160);
+    x.fillStyle = "#cfcfcf"; x.font = "500 28px Poppins"; x.fillText("Pay with MoMo · Delivered in minutes", P, fy + 210);
+    x.fillText("WhatsApp 020 642 1809", P, fy + 254);
+  } else {
+    x.fillStyle = "#0d0d0d"; x.font = "700 30px Poppins"; x.textAlign = "center";
+    x.fillText("sethdatahub.pages.dev  ·  WhatsApp 020 642 1809", W / 2, Math.min(H - 50, cy + ch + 70));
+  }
+  if (!rows.length) { x.fillStyle = "#0d0d0d"; x.font = "700 34px Poppins"; x.textAlign = "center"; x.fillText("Prices are loading…", W / 2, cy + 60); }
+  caption();
+}
+function caption(){
+  const id = $("poNet").value, rows = PKGS.filter(p => p.net === id);
+  const from = rows.length ? "GH¢" + Math.min(...rows.map(p => p.price)).toFixed(2) : "GH¢5";
+  $("poCap").value = CAPS[capN % CAPS.length].replace(/\{net\}/g, PO_NAMES[id]).replace(/\{from\}/g, from) + "\n\nBuy here 👉 " + STATUS_LINK;
+}
+const poBlob = () => new Promise(r => $("po").toBlob(r, "image/png"));
+const poName = () => `seth-data-${$("poNet").value}-prices-${new Date().toISOString().slice(0, 10)}.png`;
+const poEv = () => { try { navigator.sendBeacon(BRIDGE + "/e", JSON.stringify({t: "poster", k: $("poNet").value, s: ""})); } catch {} };
+$("poNet").onchange = $("poFmt").onchange = drawPoster;
+$("poNew").onclick = () => { capN++; caption(); };
+$("poCopy").onclick = async () => { try { await navigator.clipboard.writeText($("poCap").value); $("poMsg").className = "msg"; $("poMsg").textContent = "Caption copied."; } catch { $("poMsg").textContent = "Press and hold the caption to copy it."; } };
+$("poSave").onclick = async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(await poBlob()); a.download = poName(); a.click(); poEv(); };
+$("poShare").onclick = async () => {
+  const file = new File([await poBlob()], poName(), {type: "image/png"});
+  try { await navigator.clipboard.writeText($("poCap").value); } catch {}
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], text: $("poCap").value}); poEv(); $("poMsg").className = "msg"; $("poMsg").textContent = "Caption copied too. Paste it if WhatsApp doesn't add it."; } catch {}
+  } else { $("poSave").click(); $("poMsg").className = "msg"; $("poMsg").textContent = "Saved the picture and copied the caption."; }
 };
 function showApp(on){ $("login").hidden = on; $("app").hidden = !on; $("range").hidden = !on; $("lock").hidden = !on; }
 async function start(){

@@ -65,6 +65,9 @@ h1{font-size:clamp(34px,10vw,48px);line-height:1.05;letter-spacing:-1.4px;font-w
 .net small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
 .net[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .net[aria-checked=true] small{color:#cfcfcf}
+.nlogo{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.net.afa .nlogo{width:36px;height:36px}
+.sh-head .nlogo{width:46px;height:46px;border-radius:12px}
 .net.afa{grid-column:1/-1;min-height:52px;flex-direction:row;align-items:center;gap:10px}
 .net small{white-space:nowrap}
 .tag{display:grid;place-items:center;flex:0 0 auto;width:38px;height:24px;border-radius:7px;font-size:10.5px;font-weight:800;letter-spacing:.2px;background:#FFCC00;color:var(--ink)}
@@ -261,7 +264,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 
     <section class="pane" data-pane="buy">
       <div class="sh-head">
-        <span class="tag" id="shTag">MTN</span>
+        <img class="nlogo" id="shLogo" src="img/mtn.png" alt="" width="46" height="46">
         <div><h3 class="sh-title" id="shTitle" style="margin:0;padding:0">MTN 10GB</h3><div class="sh-price">Price: <b id="shPr">GH¢0.00</b></div></div>
       </div>
       <form id="buyForm" novalidate>
@@ -312,11 +315,11 @@ const STORE = "https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C";
 const WA_VERIFY = "https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20";
 // [gb, price, store package id]; prices refresh live from the store on load
 const NETS = [
-  {id:"mtn", name:"MTN", short:"MTN", tag:"", nid:3, items:[[1,5.00,36125],[2,9.50,36126],[3,15.50,36127],[4,20.50,36128],[5,25.50,36129],[6,28.50,36130],[7,34.50,36152],[8,38.00,36153],[10,45.50,36154],[15,67.50,36155],[20,88.00,36156],[25,109.50,36157],[30,132.00,36158],[40,171.99,36159],[50,215.01,36160],[100,426.00,36161]], hot:[1,10,20]},
-  {id:"telecel", name:"Telecel", short:"TEL", tag:"tel", nid:2, items:[[5,23.50,36162],[10,42.00,36163],[15,63.50,36164],[20,82.50,36165],[25,100.00,36166],[30,120.00,36167],[35,143.00,36168],[40,160.99,36169],[50,196.99,36170],[100,377.02,36171]], hot:[10,20]},
-  {id:"ishare", name:"AT iShare", short:"AT", tag:"at", nid:1, items:[[1,5.50,36140],[2,10.50,36141],[3,16.00,36142],[4,21.00,36143],[5,26.50,36144],[6,31.50,36145],[7,36.00,36146],[8,41.00,36147],[10,51.00,36148],[12,61.50,36149],[15,75.00,36150],[20,84.50,36151]], hot:[5,10]},
-  {id:"bigtime", name:"AT BigTime", short:"AT", tag:"at", nid:4, items:[[20,66.00,36132],[30,75.50,36133],[40,92.50,36134],[50,105.50,36135],[60,117.00,36136],[80,156.00,36137],[100,191.00,36138],[200,348.99,36139]], hot:[100]},
-  {id:"afa", name:"MTN AFA registration", short:"AFA", tag:"afa", nid:5, reg:true, items:[[0,16.50,36131]], hot:[]}
+  {id:"mtn", name:"MTN", short:"MTN", tag:"", logo:"img/mtn.png", nid:3, items:[[1,5.00,36125],[2,9.50,36126],[3,15.50,36127],[4,20.50,36128],[5,25.50,36129],[6,28.50,36130],[7,34.50,36152],[8,38.00,36153],[10,45.50,36154],[15,67.50,36155],[20,88.00,36156],[25,109.50,36157],[30,132.00,36158],[40,171.99,36159],[50,215.01,36160],[100,426.00,36161]], hot:[1,10,20]},
+  {id:"telecel", name:"Telecel", short:"TEL", tag:"tel", logo:"img/telecel.png", nid:2, items:[[5,23.50,36162],[10,42.00,36163],[15,63.50,36164],[20,82.50,36165],[25,100.00,36166],[30,120.00,36167],[35,143.00,36168],[40,160.99,36169],[50,196.99,36170],[100,377.02,36171]], hot:[10,20]},
+  {id:"ishare", name:"AT iShare", short:"AT", tag:"at", logo:"img/at.png", nid:1, items:[[1,5.50,36140],[2,10.50,36141],[3,16.00,36142],[4,21.00,36143],[5,26.50,36144],[6,31.50,36145],[7,36.00,36146],[8,41.00,36147],[10,51.00,36148],[12,61.50,36149],[15,75.00,36150],[20,84.50,36151]], hot:[5,10]},
+  {id:"bigtime", name:"AT BigTime", short:"AT", tag:"at", logo:"img/at.png", nid:4, items:[[20,66.00,36132],[30,75.50,36133],[40,92.50,36134],[50,105.50,36135],[60,117.00,36136],[80,156.00,36137],[100,191.00,36138],[200,348.99,36139]], hot:[100]},
+  {id:"afa", name:"MTN AFA registration", short:"AFA", tag:"afa", logo:"img/mtn.png", nid:5, reg:true, items:[[0,16.50,36131]], hot:[]}
 ];
 const PFX = {mtn:["024","025","053","054","055","059"], at:["026","027","056","057"], tel:["020","050"]};
 const GROUP = {mtn:"mtn", afa:"mtn", ishare:"at", bigtime:"at", telecel:"tel"};
@@ -334,7 +337,7 @@ let current = "mtn";
 function renderNets(){
   nets.innerHTML = NETS.map(n => {
     const from = Math.min(...n.items.map(i => i[1]));
-    return `<button type="button" role="radio" class="net ${n.reg ? "afa" : ""}" data-id="${n.id}" aria-checked="${n.id === current}" tabindex="${n.id === current ? 0 : -1}"><span class="tag ${n.tag}">${n.short}</span><span><b>${n.name}</b><small>${n.reg ? cedi(from) + ", needs your ID details" : "from " + cedi(from)}</small></span></button>`;
+    return `<button type="button" role="radio" class="net ${n.reg ? "afa" : ""}" data-id="${n.id}" aria-checked="${n.id === current}" tabindex="${n.id === current ? 0 : -1}"><img class="nlogo" src="${n.logo}" alt="" width="40" height="40"><span><b>${n.name}</b><small>${n.reg ? cedi(from) + ", needs your ID details" : "from " + cedi(from)}</small></span></button>`;
   }).join("");
 }
 /* step 2: bundles */
@@ -409,7 +412,7 @@ function networkHint(){
 function openBuy(id, g){
   const n = net(id), it = item(n, g); if (!it) return;
   sel = {net:id, pid:it[2]};
-  $("shTag").textContent = n.short; $("shTag").className = "tag " + n.tag;
+  $("shLogo").src = n.logo;
   $("shTitle").textContent = n.reg ? "MTN AFA registration" : `${n.name} ${g}GB`;
   $("shPr").textContent = cedi(it[1]);
   $("buyCaution").hidden = true;

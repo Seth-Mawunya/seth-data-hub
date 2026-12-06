@@ -59,6 +59,16 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 .qr canvas{width:220px;height:220px;border-radius:12px;image-rendering:pixelated}
 .preview{margin-top:10px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
 .preview small{display:block;color:var(--yellow);font-size:12px}
+.pprev{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin-top:12px;background:var(--cream);border-radius:16px;padding:12px}
+.pprev.noimg{grid-template-columns:1fr}
+.pprev img{width:52px;height:52px;border-radius:12px;object-fit:cover}
+.pprev small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.pprev .sp{font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8a8470}
+.pprev b{display:block;line-height:1.25}
+.proof{font-size:14px;background:var(--cream);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.proof b{font-size:18px}
+.pic{display:flex;align-items:center;gap:10px}
+.pic .btn{min-height:44px;font-size:14px}
 </style>
 </head>
 <body>
@@ -94,7 +104,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
         <div><b id="sT">0</b><small>Tapped a bundle</small></div>
         <div><b id="sP">0</b><small>Went to pay</small><em id="sRate"></em></div>
       </div>
-      <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span></div>
+      <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span><span>"I still have data" <b id="sZ">0</b></span><span>Group enquiries <b id="sG">0</b></span></div>
       <p class="sub" style="margin:10px 0 0">"Went to pay" means the Paystack page opened. Check your store dashboard for completed orders.</p>
     </section>
 
@@ -118,6 +128,21 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
       <div class="preview" id="dPrev" hidden></div>
       <div class="btns"><button class="btn btn-o" type="button" id="dOff">Remove</button><button class="btn btn-k" type="button" id="dSave">Save banner</button></div>
       <div class="msg" id="dMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Partner spot</h2>
+      <p class="sub">One small "Sponsored" card under the bundles for a business that pays you. One at a time. No data sellers, betting or loan apps.</p>
+      <div class="proof" id="pStats" hidden></div>
+      <label for="pTitle">Business name</label><input class="in" id="pTitle" maxlength="40" placeholder="Kofi Phone Repairs">
+      <label for="pText">One line about them</label><input class="in" id="pText" maxlength="80" placeholder="Cracked screen? Fixed in 1 hour. Madina">
+      <label for="pLinkIn">Their WhatsApp number or website</label><input class="in" id="pLinkIn" maxlength="300" placeholder="0241234567 or https://...">
+      <label>Logo or photo (optional)</label>
+      <div class="pic"><button class="btn btn-o" type="button" id="pPick">Choose picture</button><button class="btn btn-o" type="button" id="pNoPic" hidden>Remove</button><input type="file" id="pFile" accept="image/*" hidden></div>
+      <label for="pUntil">Ends (optional)</label><input class="in" id="pUntil" type="date">
+      <div class="pprev" id="pPrev" hidden><img id="pPrevImg" alt=""><span><small class="sp">Sponsored</small><b id="pPrevT"></b><small id="pPrevX"></small></span></div>
+      <div class="btns"><button class="btn btn-o" type="button" id="pOff">Remove</button><button class="btn btn-k" type="button" id="pSave">Save partner</button></div>
+      <div class="msg" id="pMsg"></div>
     </section>
 
     <section class="card">
@@ -173,6 +198,7 @@ async function loadStats(){
   $("sV").textContent = V; $("sT").textContent = T; $("sP").textContent = P;
   $("sRate").textContent = V ? Math.round(P / V * 100) + "% of visitors" : "";
   $("sI").textContent = sum("install"); $("sR").textContent = sum("remind"); $("sW").textContent = d.pending;
+  $("sZ").textContent = sum("snooze"); $("sG").textContent = sum("bulk");
   const by = (field, types) => { const m = {}; d.rows.forEach(r => { if (!types.includes(r.type)) return; const k = r[field]; m[k] ||= {tap: 0, pay: 0, view: 0}; m[k][r.type] += r.n; }); return m; };
   const b = by("key", ["tap", "pay"]);
   rows($("top"), Object.entries(b).filter(([k]) => k && k !== "agent").map(([k, v]) => ({name: label(k), a: v.tap, b: v.pay, s: v.pay * 1000 + v.tap})).sort((x, y) => y.s - x.s).slice(0, 8), ["Taps", "To pay"]);
@@ -180,6 +206,19 @@ async function loadStats(){
   rows($("src"), Object.entries(s).map(([k, v]) => ({name: SRC_NAMES[k] || k, a: v.view, b: v.pay, s: v.view})).sort((x, y) => y.s - x.s), ["Visits", "To pay"]);
   const c = d.config || {};
   if (document.activeElement !== $("aP")) $("aP").value = c.agent_profit ?? 1;
+  const p = c.partner;
+  if (p){
+    const pv = sum("pview", r => r.key === p.id), pt = sum("ptap", r => r.key === p.id);
+    $("pStats").hidden = false;
+    $("pStats").innerHTML = `<b>${pv}</b> people saw ${esc(p.title)} &nbsp;·&nbsp; <b>${pt}</b> tapped${pv ? ` (${Math.round(pt / pv * 100)}%)` : ""}<br><small>${days === 1 ? "Today" : `Last ${days} days`}. Screenshot this to show your partner.</small>`;
+    if (!$("pTitle").value){
+      $("pTitle").value = p.title; $("pText").value = p.text || "";
+      $("pLinkIn").value = p.link.replace(/^https:\/\/wa\.me\/233(\d{9})$/, "0$1");
+      if (p.until) $("pUntil").value = new Date(p.until).toISOString().slice(0, 10);
+      pImg = p.imgv ? `${BRIDGE}/p.img?v=${p.imgv}` : ""; pImgNew = undefined;
+      pPreview();
+    }
+  } else $("pStats").hidden = true;
   if (c.banner && !$("dText").value){
     $("dText").value = c.banner.text || ""; $("dB").value = c.banner.b || "";
     if (c.banner.until){ const t = new Date(c.banner.until); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); $("dUntil").value = t.toISOString().slice(0, 16); }
@@ -216,6 +255,57 @@ async function saveBanner(text){
     if (!text){ $("dText").value = ""; $("dUntil").value = ""; $("dB").value = ""; preview(); }
   } catch (e) { $("dMsg").className = "msg err"; $("dMsg").textContent = e.message; }
 }
+/* partner spot */
+let pImg = "", pImgNew; // pImgNew: undefined = keep, "" = remove, data URL = new picture
+function pLink(v){
+  v = v.trim(); const d = v.replace(/[\s-]/g, "");
+  if (/^0\d{9}$/.test(d)) return "https://wa.me/233" + d.slice(1);
+  if (/^\+?233\d{9}$/.test(d)) return "https://wa.me/" + d.replace("+", "");
+  if (/^https:\/\//.test(v)) return v;
+  if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)) return "https://" + v;
+  return "";
+}
+function pPreview(){
+  const t = $("pTitle").value.trim(); $("pPrev").hidden = !t;
+  $("pPrevT").textContent = t; $("pPrevX").textContent = $("pText").value.trim();
+  const img = pImgNew !== undefined ? pImgNew : pImg;
+  $("pPrevImg").hidden = !img; if (img) $("pPrevImg").src = img;
+  $("pPrev").classList.toggle("noimg", !img); $("pNoPic").hidden = !img;
+}
+$("pPick").onclick = () => $("pFile").click();
+$("pNoPic").onclick = () => { pImgNew = ""; pPreview(); };
+$("pFile").onchange = () => {
+  const f = $("pFile").files[0]; if (!f) return;
+  const im = new Image();
+  im.onload = () => {
+    const S = 160, cv = document.createElement("canvas"), x = cv.getContext("2d"), m = Math.min(im.width, im.height);
+    cv.width = cv.height = S; x.fillStyle = "#fff"; x.fillRect(0, 0, S, S);
+    x.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S);
+    pImgNew = cv.toDataURL("image/jpeg", .85); URL.revokeObjectURL(im.src); pPreview();
+  };
+  im.onerror = () => { $("pMsg").className = "msg err"; $("pMsg").textContent = "That file isn't a picture."; };
+  im.src = URL.createObjectURL(f); $("pFile").value = "";
+};
+$("pTitle").oninput = $("pText").oninput = pPreview;
+$("pSave").onclick = async () => {
+  const title = $("pTitle").value.trim(), link = pLink($("pLinkIn").value);
+  const fail = t => { $("pMsg").className = "msg err"; $("pMsg").textContent = t; };
+  if (!title) return fail("Enter the business name.");
+  if (!link) return fail("Enter a WhatsApp number like 0241234567 or a website.");
+  const until = $("pUntil").value ? new Date($("pUntil").value + "T23:59:00").getTime() : 0;
+  try {
+    const d = await api("/admin/config", {partner: {title, text: $("pText").value.trim(), link, until, ...(pImgNew !== undefined ? {img: pImgNew} : {})}});
+    const p = d.config.partner || {}; pImg = p.imgv ? `${BRIDGE}/p.img?v=${p.imgv}` : ""; pImgNew = undefined; pPreview();
+    $("pMsg").className = "msg"; $("pMsg").textContent = "Partner card is live. It can take a minute to show.";
+  } catch (e) { fail(e.message); }
+};
+$("pOff").onclick = async () => {
+  try {
+    await api("/admin/config", {partner: null});
+    ["pTitle", "pText", "pLinkIn", "pUntil"].forEach(id => $(id).value = ""); pImg = ""; pImgNew = undefined; pPreview(); $("pStats").hidden = true;
+    $("pMsg").className = "msg"; $("pMsg").textContent = "Partner card removed.";
+  } catch (e) { $("pMsg").className = "msg err"; $("pMsg").textContent = e.message; }
+};
 function showApp(on){ $("login").hidden = on; $("app").hidden = !on; $("range").hidden = !on; $("lock").hidden = !on; }
 async function start(){
   try { showApp(true); await loadStats(); loadBundles(); }

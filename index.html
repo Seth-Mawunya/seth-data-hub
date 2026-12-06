@@ -108,6 +108,14 @@ section.block{padding:28px 0 0}
 .agent b{display:block;font-size:16px}
 .agent small{display:block;color:#cfcfcf;font-size:13.5px;line-height:1.4}
 .agent .btn{min-height:46px;padding:0 18px;font-size:14.5px}
+.partner{display:grid;grid-template-columns:52px 1fr 18px;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:12px 14px;min-height:76px}
+.partner.noimg{grid-template-columns:1fr 18px}
+.partner img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--cream)}
+.partner span{min-width:0}
+.partner .sp{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8a8470;line-height:1.2}
+.partner b{display:block;font-size:15.5px;line-height:1.25}
+.partner small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+.partner:active{background:var(--cream)}
 .app-card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:12px 8px 12px 12px;border:2px solid var(--yellow)}
 .app-card img{width:48px;height:48px;border-radius:12px;flex:0 0 auto}
 .app-card div{flex:1;min-width:0}
@@ -219,6 +227,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
   <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></g></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6M9 11h6"/></g></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><path d="M16 4.9a3.2 3.2 0 0 1 0 6.2M17.5 14.6c2.1.6 3.5 2.6 3.5 5.4"/></g></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -269,6 +278,16 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
     </div>
   </section>
 
+  <section class="block" id="partner" aria-label="Sponsored" hidden>
+    <div class="wrap">
+      <a class="partner" id="pLink" href="#" target="_blank" rel="noopener sponsored">
+        <img id="pImg" alt="" width="52" height="52" loading="lazy">
+        <span><small class="sp">Sponsored</small><b id="pTitle"></b><small id="pText"></small></span>
+        <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+      </a>
+    </div>
+  </section>
+
   <section class="block" id="help" aria-labelledby="help-title">
     <div class="wrap">
       <h2 class="h" id="help-title">Help and more</h2>
@@ -291,6 +310,11 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <a class="link-row wa" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20add%20me%20to%20your%20deals%20list." target="_blank" rel="noopener">
           <span class="ci"><svg><use href="#i-tag"/></svg></span>
           <span><b>Get deals on WhatsApp</b><small>Hear about cheap offers first</small></span>
+          <svg class="chev"><use href="#i-chev"/></svg>
+        </a>
+        <a class="link-row wa" id="bulkRow" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20I%20want%20to%20buy%20data%20for%20a%20group%20(office%2C%20school%20or%20church)." target="_blank" rel="noopener">
+          <span class="ci"><svg><use href="#i-users"/></svg></span>
+          <span><b>Buying for a group?</b><small>Office, school or church bundles</small></span>
           <svg class="chev"><use href="#i-chev"/></svg>
         </a>
         <a class="link-row" href="#" id="appRow" data-action="install">
@@ -349,7 +373,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
           <p id="cauMsg"></p>
           <div class="row2"><button type="button" class="btn btn-o" id="cauNo">Cancel</button><button type="button" class="btn btn-k" id="cauYes">Proceed anyway</button></div>
         </div>
-        <label class="remind" id="remindRow" hidden><input type="checkbox" id="remindMe"><span>Remind me to top up in 2 weeks</span></label>
+        <label class="remind" id="remindRow" hidden><input type="checkbox" id="remindMe"><span>Remind me to top up every 4 days</span></label>
         <button class="btn btn-k btn-block" id="buyGo" type="submit">Pay with MoMo</button>
       </form>
       <a class="btn btn-k btn-block" id="afaGo" style="margin-top:16px" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener" hidden>Continue to registration</a>
@@ -536,8 +560,9 @@ async function startCheckout(ack){
   save(phone); $("buyCaution").hidden = true;
   busy(buyGo, true, "Starting payment…");
   if (!$("remindRow").hidden){
-    const want = $("remindMe").checked; store("sdh_remind", want);
-    if (want) await Promise.race([setupReminder(sel.name).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+    const want = $("remindMe").checked, had = load("sdh_remind", false); store("sdh_remind", want);
+    if (!want && had) stopReminder();
+    if (want) await Promise.race([setupReminder(sel.name, had).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
   }
   try {
     const d = await post("/checkout", {package_id: sel.pid, phone, k: KEY(sel.net, sel.g), s: SRC, ...ack});
@@ -696,20 +721,27 @@ function refreshSel(){
 const pushOK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && (!isIOS || standalone()) && location.protocol === "https:";
 const b64ToBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 let reminded = false;
-async function setupReminder(label){
+async function setupReminder(label, again){
   if (reminded) return;
   if (await Notification.requestPermission() !== "granted") return;
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID)});
   await (await caches.open("sdh-meta")).put("last", new Response(JSON.stringify({label})));
-  await post("/remind", {sub: sub.toJSON(), days: 14, label, k: KEY(sel.net, sel.g)});
+  await post("/remind", {sub: sub.toJSON(), days: 4, label, k: KEY(sel.net, sel.g), quiet: !!again});
   reminded = true;
+}
+async function stopReminder(){
+  try {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (sub) navigator.sendBeacon(BRIDGE + "/remind/stop", JSON.stringify({endpoint: sub.endpoint}));
+  } catch {}
 }
 
 /* deal banner and agent example, set from the owner page */
 let agProfit = 1;
 fetch(BRIDGE + "/config").then(r => r.json()).then(c => {
   if (c.agent_profit != null) agProfit = +c.agent_profit;
+  showPartner(c.partner);
   const d = c.banner; if (!d || !d.text) return;
   const btn = $("deal");
   $("dealTxt").textContent = d.text;
@@ -728,6 +760,21 @@ $("deal").onclick = () => {
   const {id, g} = parseKey($("deal").dataset.b); if (!net(id)) return;
   if (g && item(net(id), g) && canModal){ show(id); openBuy(id, g); } else show(id, true);
 };
+/* one sponsored card under the bundles, set from the owner page */
+function showPartner(p){
+  if (!p || !p.title || !/^https:\/\//.test(p.link || "")) return;
+  const a = $("pLink");
+  a.href = p.link; $("pTitle").textContent = p.title; $("pText").textContent = p.text || "";
+  if (p.img) $("pImg").src = p.img; else { $("pImg").remove(); a.classList.add("noimg"); }
+  $("partner").hidden = false;
+  a.onclick = () => ev("ptap", p.id);
+  const seen = "sdh_pv_" + p.id;
+  try { if (sessionStorage.getItem(seen)) return; } catch {}
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)){ io.disconnect(); try { sessionStorage.setItem(seen, "1"); } catch {} ev("pview", p.id); } }, {threshold: .6});
+  io.observe(a);
+}
+$("bulkRow").addEventListener("click", () => ev("bulk"));
 function agentCalc(){
   const n = +$("agSales").value;
   $("agN").textContent = n;

@@ -349,7 +349,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 <footer>
   <div class="wrap">
     <div><b style="color:#fff">Seth Data Hub</b><br>Affordable data for MTN, AT and Telecel.</div>
-    <div>WhatsApp: <a href="https://wa.me/233206421809" target="_blank" rel="noopener">0206421809</a><br>© <span id="yr">2026</span> Seth Data Hub</div>
+    <div>WhatsApp: <a href="https://wa.me/233206421809" target="_blank" rel="noopener">0206421809</a><br><a id="advLink" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20I%20want%20to%20advertise%20my%20business%20on%20your%20site." target="_blank" rel="noopener">Advertise with us</a><br>© <span id="yr">2026</span> Seth Data Hub</div>
   </div>
 </footer>
 
@@ -775,6 +775,7 @@ function showPartner(p){
   io.observe(a);
 }
 $("bulkRow").addEventListener("click", () => ev("bulk"));
+$("advLink").addEventListener("click", () => ev("adv"));
 function agentCalc(){
   const n = +$("agSales").value;
   $("agN").textContent = n;

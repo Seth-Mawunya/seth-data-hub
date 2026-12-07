@@ -549,7 +549,15 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 const BRIDGE = "https://seth-data-hub-bridge.eth--ata--ub--ridge.workers.dev";
 const STORE = "https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C";
 /* WhatsApp draft to Seth with the customer's number already in it */
-const waVerify = phone => "https://wa.me/233206421809?text=" + encodeURIComponent(
+/* phones open the WhatsApp app through wa.me; computers open WhatsApp Web directly,
+   because wa.me stalls on a "Continue to chat" page when the desktop app isn't installed */
+const WA_BASE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  ? "https://wa.me/233206421809?text=" : "https://web.whatsapp.com/send?phone=233206421809&text=";
+if (WA_BASE.startsWith("https://web.")) document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => {
+  const u = new URL(a.href), phone = u.pathname.replace(/\D/g, "");
+  if (phone) a.href = "https://web.whatsapp.com/send?phone=" + phone + (u.searchParams.has("text") ? "&text=" + encodeURIComponent(u.searchParams.get("text")) : "");
+});
+const waVerify = phone => WA_BASE + encodeURIComponent(
   "Hello Seth, please I need your help to verify my MTN number so I can buy data from you.\n\n" +
   "My number: " + (phone || "") + (phone ? "\n\nPlease let me know when it's verified. Thank you." : ""));
 // [gb, price, store package id]; prices refresh live from the store on load
@@ -701,7 +709,7 @@ async function checkNumber(phone){
 }
 function verdictHTML(v, phone, buyBtn){
   const cls = v.kind === "ok" || v.kind === "na" ? "ok" : "bad";
-  const wa = v.kind === "bad" ? `<a class="btn btn-wa btn-block" href="${waVerify(phone)}" target="_blank" rel="noopener" data-action="verify-wa"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
+  const wa = v.kind === "bad" ? `<a class="btn btn-wa btn-block" href="${waVerify(phone)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
   const buy = buyBtn && v.kind === "ok" ? `<button type="button" class="btn btn-y btn-block" data-buyfor="${esc(phone)}">Choose a bundle</button>` : "";
   return `<div class="res ${cls}"><b>${esc(v.title)}</b>${esc(v.msg)}${wa}${buy}</div>`;
 }

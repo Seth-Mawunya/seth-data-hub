@@ -238,6 +238,20 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .vcard .hint:empty{min-height:0;margin:0 0 10px}
 .vcard .result{margin:0 0 12px}
 .res .btn{margin-top:12px}
+.vcard.mini .vc-head,.vcard.mini .vc-row,.vcard.mini .hint{display:none}
+.vcard.mini{padding:12px 14px;border-top-width:0;border-left:6px solid var(--wa)}
+.vc-mini{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;line-height:1.35}
+.vc-mini svg{width:22px;height:22px;color:var(--wa);flex:0 0 auto}
+.vc-mini span{flex:1;min-width:0}
+.vc-mini button{flex:0 0 auto;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px 0 8px 6px}
+.vcard.mini .result{margin:10px 0 2px}
+.pf-num{display:flex;align-items:baseline;gap:10px;background:var(--ink);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:8px}
+.pf-num b{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--yellow)}
+.pf-num span{font-size:15px;font-weight:600}
+.pf-revs{display:grid;gap:8px}
+.pf-rev{background:#fff;border-radius:16px;padding:14px 16px}
+.pf-rev p{font-size:15px;line-height:1.45}
+.pf-rev small{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--muted)}
 .row2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 .row2 .btn{min-height:48px;font-size:15px}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
@@ -311,6 +325,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
           <button class="btn btn-k" id="vcGo" type="submit">Check</button>
         </div>
         <p class="hint" id="vcHint" aria-live="polite"></p>
+        <div class="vc-mini" id="vcMini" hidden><svg aria-hidden="true"><use href="#i-shield"/></svg><span id="vcMiniTxt"></span><button type="button" id="vcMore">Check another</button></div>
         <div class="result" id="vcOut" aria-live="polite"></div>
       </form>
       <button type="button" class="deal" id="deal" hidden><span><b id="dealTxt"></b><small id="dealEnd"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -332,6 +347,14 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <div class="list" id="list"></div>
         <p class="foot">Tap a bundle, enter the number and pay. Prices in Ghana cedis.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="block" id="proof" aria-labelledby="pfTitle" hidden>
+    <div class="wrap">
+      <h2 class="h" id="pfTitle">Customers trust us</h2>
+      <div class="pf-num" id="pfNum" hidden><b id="pfCount"></b><span id="pfLbl"></span></div>
+      <div class="pf-revs" id="pfRevs"></div>
     </div>
   </section>
 
@@ -422,7 +445,8 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
   <section class="block" aria-labelledby="faq-title">
     <div class="wrap">
       <h2 class="h" id="faq-title">Questions</h2>
-      <details><summary>How long does delivery take?</summary><p>Most orders arrive within a few minutes. When a network is busy it can take longer. Use Track order to check, or message us on WhatsApp.</p></details>
+      <details><summary>How long does delivery take?</summary><p>Most orders arrive in 2 to 30 minutes. When a network is busy it can take up to an hour. Use Track order to check, or message us on WhatsApp.</p></details>
+      <details><summary>Why must my MTN number be verified?</summary><p>Some MTN numbers must be verified before they can receive data from us. If you buy for a number that isn't verified, the data only arrives after it's verified, which takes about 2 weeks. Check your number at the top of this page first. If it isn't verified, tap "Verify it free on WhatsApp" and we'll do it for you.</p></details>
       <details><summary>Can I buy for someone else?</summary><p>Yes. Enter their number instead of yours. Check it carefully before you pay.</p></details>
       <details><summary>I typed the wrong number. Can I get it back?</summary><p>No. Once data is sent to a number, the network can't reverse it. Always check the number twice.</p></details>
       <details><summary>Is it safe?</summary><p>Yes. You pay through Paystack, a secure payment service, and the data comes straight from the network. Try 1GB first and see how fast it lands.</p></details>
@@ -705,7 +729,16 @@ async function checkNumber(phone){
   else if (/pend|review|process|submit/i.test(String(r.status || ""))) v = {kind:"wait", title:"Verification in progress", msg:"This number has been sent for verification. Please wait until it's approved before you buy. It takes about 2 weeks."};
   else v = {kind:"bad", title:"Not verified yet", msg:"Don't buy for this number yet. If you do, the data only arrives after it's verified, which takes about 2 weeks. Send it to us and we'll verify it for you."};
   vCache.set(phone, v);
+  if (v.kind !== "na") rememberCheck(phone, v.kind);
   return v;
+}
+/* remember numbers checked on this phone, so we can tell them when one becomes verified */
+const VK = "sdh_vchk";
+function checks(){ try { return JSON.parse(localStorage.getItem(VK)) || {}; } catch { return {}; } }
+function rememberCheck(phone, kind){
+  const c = checks(); c[phone] = {kind, at: Date.now()};
+  const keep = Object.entries(c).sort((a, b) => b[1].at - a[1].at).slice(0, 5);
+  try { localStorage.setItem(VK, JSON.stringify(Object.fromEntries(keep))); } catch {}
 }
 function verdictHTML(v, phone, buyBtn){
   const cls = v.kind === "ok" || v.kind === "na" ? "ok" : "bad";
@@ -831,6 +864,35 @@ vcOut.addEventListener("click", e => {
   buyPhone.value = b.dataset.buyfor;
   show("mtn", true);
 });
+function vcMini(text){
+  $("vcard").classList.add("mini"); $("vcMini").hidden = false; $("vcMiniTxt").textContent = text;
+}
+$("vcMore").onclick = () => {
+  $("vcard").classList.remove("mini"); $("vcMini").hidden = true; vcOut.innerHTML = "";
+  vcPhone.value = ""; vcPhone.focus();
+};
+/* on each visit: re-check numbers that weren't verified yet, and keep the card small for verified customers */
+(async () => {
+  const list = Object.entries(checks()).sort((a, b) => b[1].at - a[1].at);
+  const waiting = list.filter(([, c]) => c.kind === "bad" || c.kind === "wait").slice(0, 2);
+  for (const [phone] of waiting){
+    let v; try { v = await checkNumber(phone); } catch { return; }
+    if (v.kind === "ok"){
+      ev("vnow");
+      vcPhone.value = phone;
+      vcOut.innerHTML = verdictHTML({kind:"ok", title:"Good news! Your number is now verified", msg:`${phone} is verified. You can buy MTN data for it now.`}, phone, true);
+      return;
+    }
+  }
+  if (waiting.length){
+    const [phone, c] = waiting[0];
+    vcPhone.value = phone;
+    vcOut.innerHTML = verdictHTML({kind:"bad", title:"Still waiting for verification", msg:`${phone} isn't verified yet, so don't buy for it yet. If you haven't sent it to us, tap below. We'll show you here as soon as it's verified.`}, phone, false);
+    return;
+  }
+  const last = list[0];
+  if (last && last[1].kind === "ok") vcMini(`${last[0]} is verified. You can buy MTN data for it.`);
+})();
 
 /* add to home screen */
 const UA = navigator.userAgent;
@@ -947,11 +1009,20 @@ async function stopReminder(){
   } catch {}
 }
 
+/* proof for new customers, entered by Seth on the owner page */
+function showProof(p){
+  if (!p || (!p.count && !(p.reviews || []).length)) return;
+  if (p.count){ $("pfCount").textContent = Number(p.count).toLocaleString("en-GH") + "+"; $("pfLbl").textContent = p.label || "bundles delivered"; $("pfNum").hidden = false; }
+  $("pfRevs").innerHTML = (p.reviews || []).map(r => `<figure class="pf-rev"><p>&ldquo;${esc(r.text)}&rdquo;</p>${r.name ? `<small>${esc(r.name)}</small>` : ""}</figure>`).join("");
+  $("proof").hidden = false;
+}
+
 /* deal banner and agent example, set from the owner page */
 let agProfit = 1;
 fetch(BRIDGE + "/config").then(r => r.json()).then(c => {
   if (c.agent_profit != null) agProfit = +c.agent_profit;
   showPartner(c.partner);
+  showProof(c.proof);
   if (c.ref_goal){ refGoal = +c.ref_goal; refReward = c.ref_reward || refReward; inviteText(); }
   const d = c.banner; if (!d || !d.text) return;
   const btn = $("deal");

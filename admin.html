@@ -114,7 +114,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
         <div><b id="sT">0</b><small>Tapped a bundle</small></div>
         <div><b id="sP">0</b><small>Went to pay</small><em id="sRate"></em></div>
       </div>
-      <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span><span>"I still have data" <b id="sZ">0</b></span><span>Group enquiries <b id="sG">0</b></span><span>Advertiser enquiries <b id="sA">0</b></span><span>Bigger-bundle switches <b id="sU">0</b></span><span>Invite links shared <b id="sS">0</b></span></div>
+      <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span><span>"I still have data" <b id="sZ">0</b></span><span>Group enquiries <b id="sG">0</b></span><span>Advertiser enquiries <b id="sA">0</b></span><span>Bigger-bundle switches <b id="sU">0</b></span><span>Invite links shared <b id="sS">0</b></span><span>Number checks <b id="sVC">0</b></span><span>Stopped at payment (not verified) <b id="sVB">0</b></span><span>Bought anyway <b id="sVA">0</b></span><span>Came back verified <b id="sVN">0</b></span></div>
       <p class="sub" style="margin:10px 0 0">"Went to pay" means the Paystack page opened. Check your store dashboard for completed orders.</p>
     </section>
 
@@ -199,6 +199,23 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
     </section>
 
     <section class="card">
+      <h2>Proof for new customers</h2>
+      <p class="sub">Shows under the bundles on the site. Use only your real total and real words from customers who said you can share them. Leave everything empty to hide it.</p>
+      <div class="two">
+        <div><label for="fCount">Bundles delivered so far</label><input class="in" id="fCount" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 1240"></div>
+        <div><label for="fLabel">Shown as</label><input class="in" id="fLabel" maxlength="40" placeholder="bundles delivered"></div>
+      </div>
+      <label for="fN1">Customer 1 (first name and area)</label><input class="in" id="fN1" maxlength="30" placeholder="Ama, Madina">
+      <label for="fT1">What they said</label><input class="in" id="fT1" maxlength="140" placeholder="Got my 10GB in 5 minutes. Very fast!">
+      <label for="fN2">Customer 2</label><input class="in" id="fN2" maxlength="30">
+      <label for="fT2">What they said</label><input class="in" id="fT2" maxlength="140">
+      <label for="fN3">Customer 3</label><input class="in" id="fN3" maxlength="30">
+      <label for="fT3">What they said</label><input class="in" id="fT3" maxlength="140">
+      <div class="btns"><button class="btn btn-o" type="button" id="fOff">Hide it</button><button class="btn btn-k" type="button" id="fSave">Save proof</button></div>
+      <div class="msg" id="fMsg"></div>
+    </section>
+
+    <section class="card">
       <h2>Agent earnings example</h2>
       <p class="sub">Profit per bundle used in the "Earn from data" calculator on the site.</p>
       <label for="aP">Profit per bundle (GH¢)</label>
@@ -238,7 +255,7 @@ async function loadStats(){
   $("sV").textContent = V; $("sT").textContent = T; $("sP").textContent = P;
   $("sRate").textContent = V ? Math.round(P / V * 100) + "% of visitors" : "";
   $("sI").textContent = sum("install"); $("sR").textContent = sum("remind"); $("sW").textContent = d.pending;
-  $("sZ").textContent = sum("snooze"); $("sG").textContent = sum("bulk"); $("sA").textContent = sum("adv"); $("sU").textContent = sum("up"); $("sS").textContent = sum("refshare");
+  $("sZ").textContent = sum("snooze"); $("sG").textContent = sum("bulk"); $("sA").textContent = sum("adv"); $("sU").textContent = sum("up"); $("sS").textContent = sum("refshare"); $("sVC").textContent = sum("vcheck"); $("sVB").textContent = sum("vblock"); $("sVA").textContent = sum("vany"); $("sVN").textContent = sum("vnow");
   const rc = d.config || {};
   renderRefs(d.refs || [], rc); $("rTotal").textContent = d.refTotal || 0;
   if (document.activeElement !== $("rG")) $("rG").value = rc.ref_goal ?? 5;
@@ -250,6 +267,11 @@ async function loadStats(){
   rows($("src"), Object.entries(s).map(([k, v]) => ({name: SRC_NAMES[k] || k, a: v.view, b: v.pay, s: v.view})).sort((x, y) => y.s - x.s), ["Visits", "To pay"]);
   const c = d.config || {};
   if (document.activeElement !== $("aP")) $("aP").value = c.agent_profit ?? 1;
+  if (c.proof && !proofLoaded){
+    proofLoaded = true;
+    $("fCount").value = c.proof.count || ""; $("fLabel").value = c.proof.label || "";
+    (c.proof.reviews || []).forEach((r, i) => { $("fN" + (i + 1)).value = r.name || ""; $("fT" + (i + 1)).value = r.text || ""; });
+  }
   $("pSubs").textContent = d.subs || 0;
   const pc = c.push_campaign; $("pLast").textContent = pc ? ` Last sent ${new Date(pc.at).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}.` : "";
   const p = c.partner;
@@ -490,6 +512,18 @@ $("shQ").onclick = () => { const a = document.createElement("a"); a.href = $("qr
 $("dText").oninput = $("dUntil").oninput = preview;
 $("dSave").onclick = () => saveBanner($("dText").value.trim());
 $("dOff").onclick = () => saveBanner("");
+/* proof for new customers */
+let proofLoaded = false;
+async function saveProof(clear){
+  if (clear) ["fCount", "fLabel", "fN1", "fT1", "fN2", "fT2", "fN3", "fT3"].forEach(id => $(id).value = "");
+  const reviews = [1, 2, 3].map(i => ({name: $("fN" + i).value.trim(), text: $("fT" + i).value.trim()})).filter(r => r.text);
+  try {
+    const d = await api("/admin/config", {proof: {count: parseInt($("fCount").value, 10) || 0, label: $("fLabel").value.trim(), reviews}});
+    $("fMsg").className = "msg"; $("fMsg").textContent = d.config && d.config.proof ? "Proof is live on the site." : "Proof is hidden.";
+  } catch (e) { $("fMsg").className = "msg err"; $("fMsg").textContent = e.message; }
+}
+$("fSave").onclick = () => saveProof(false);
+$("fOff").onclick = () => saveProof(true);
 $("aSave").onclick = async () => { try { await api("/admin/config", {agent_profit: +$("aP").value}); $("aMsg").className = "msg"; $("aMsg").textContent = "Saved."; } catch (e) { $("aMsg").className = "msg err"; $("aMsg").textContent = e.message; } };
 if (KEY) start(); else showApp(false);
 </script>

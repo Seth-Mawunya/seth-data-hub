@@ -143,11 +143,8 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
     <section class="card">
       <h2>Status poster</h2>
       <p class="sub">Today's live prices as a picture for your WhatsApp status. Post one every day.</p>
-      <div class="two">
-        <div><label for="poNet">Network</label><select class="in" id="poNet"><option value="mtn">MTN</option><option value="telecel">Telecel</option><option value="ishare">AT iShare</option><option value="bigtime">AT BigTime</option></select></div>
-        <div><label for="poFmt">Size</label><select class="in" id="poFmt"><option value="story">Status (tall)</option><option value="square">Post (square)</option></select></div>
-      </div>
-      <canvas class="po" id="po" width="1080" height="1920"></canvas>
+      <label for="poNet">Network</label><select class="in" id="poNet"><option value="mtn">MTN</option><option value="telecel">Telecel</option><option value="ishare">AT iShare</option><option value="bigtime">AT BigTime</option></select>
+      <canvas class="po" id="po" width="1080" height="1080"></canvas>
       <div class="btns"><button class="btn btn-o" type="button" id="poSave">Save picture</button><button class="btn btn-k" type="button" id="poShare">Share</button></div>
       <label for="poCap">Caption</label>
       <textarea class="cap" id="poCap"></textarea>
@@ -407,63 +404,57 @@ let capN = Math.floor(Math.random() * CAPS.length);
 const imgCache = {};
 const loadImg = src => imgCache[src] ||= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 function poRows(id){
-  const all = PKGS.filter(p => p.net === id).sort((a, b) => a.gb - b.gb);
-  const max = $("poFmt").value === "story" ? 8 : 6;
+  const all = PKGS.filter(p => p.net === id).sort((a, b) => a.gb - b.gb), max = 6;
   let rows = all.filter(p => PO_PICK[id].includes(p.gb));
   for (const p of all) { if (rows.length >= max) break; if (!rows.includes(p)) rows.push(p); }
   return rows.sort((a, b) => a.gb - b.gb).slice(0, max);
 }
 function rr(x, X, y, w, h, r){ x.beginPath(); x.roundRect(X, y, w, h, r); x.fill(); }
+// Always a 1080 x 1080 square, the same size as the other flyers.
 async function drawPoster(){
-  const id = $("poNet").value, story = $("poFmt").value === "story", rows = poRows(id);
-  const cv = $("po"), x = cv.getContext("2d"), W = 1080, H = story ? 1920 : 1080;
+  const id = $("poNet").value, rows = poRows(id);
+  const cv = $("po"), x = cv.getContext("2d"), W = 1080, H = 1080;
   cv.width = W; cv.height = H;
   await document.fonts.load("800 60px Poppins"); await document.fonts.load("600 30px Poppins");
   x.fillStyle = "#FFC814"; x.fillRect(0, 0, W, H);
-  x.strokeStyle = "rgba(0,0,0,.05)"; x.lineWidth = 34;
-  for (const r of [170, 290, 410]) { x.beginPath(); x.arc(W - 40, 60, r, 0, Math.PI * 2); x.stroke(); }
-  const P = 80;
-  x.fillStyle = "#0d0d0d"; rr(x, P, P, 76, 76, 20);
-  x.fillStyle = "#FFC814"; x.font = "800 30px Poppins"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("SD", P + 38, P + 40);
-  x.fillStyle = "#0d0d0d"; x.textAlign = "left"; x.font = "800 36px Poppins"; x.fillText("Seth Data Hub", P + 96, P + 40);
-  const logo = await loadImg(PO_LOGO[id]);
-  const ty = story ? 330 : 270;
-  if (logo) { x.save(); x.beginPath(); x.roundRect(W - P - 150, ty - 120, 150, 150, 32); x.clip(); x.drawImage(logo, W - P - 150, ty - 120, 150, 150); x.restore(); }
-  x.textBaseline = "alphabetic"; x.font = `800 ${story ? 110 : 92}px Poppins`;
-  x.fillText(PO_NAMES[id] + " data", P, ty);
-  x.font = `800 ${story ? 70 : 58}px Poppins`; x.fillText("prices today", P, ty + (story ? 90 : 74));
-  x.font = "600 30px Poppins"; x.fillStyle = "#3d3a30";
-  x.fillText(new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"}), P, ty + (story ? 150 : 124));
-  const cy = ty + (story ? 200 : 160), rh = story ? 124 : 84, ch = rows.length * rh + 40, footH = story ? 300 : 0;
-  x.fillStyle = "#fff"; rr(x, P, cy, W - 2 * P, ch, 36);
+  x.strokeStyle = "rgba(0,0,0,.05)"; x.lineWidth = 30;
+  for (const r of [150, 260, 370]) { x.beginPath(); x.arc(W - 40, 40, r, 0, Math.PI * 2); x.stroke(); }
+  const P = 64;
+  x.fillStyle = "#0d0d0d"; rr(x, P, 56, 64, 64, 18);
+  x.fillStyle = "#FFC814"; x.font = "800 25px Poppins"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("SD", P + 32, 90);
+  x.fillStyle = "#0d0d0d"; x.textAlign = "left"; x.font = "800 30px Poppins"; x.fillText("Seth Data Hub", P + 80, 90);
+  const logo = await loadImg(PO_LOGO[id]), ty = 226;
+  if (logo) { x.save(); x.beginPath(); x.roundRect(W - P - 120, 150, 120, 120, 28); x.clip(); x.drawImage(logo, W - P - 120, 150, 120, 120); x.restore(); }
+  x.textBaseline = "alphabetic"; x.fillStyle = "#0d0d0d";
+  x.font = "800 84px Poppins"; x.fillText(PO_NAMES[id] + " data", P, ty);
+  x.font = "800 50px Poppins"; x.fillText("prices today", P, ty + 60);
+  x.font = "600 26px Poppins"; x.fillStyle = "#3d3a30";
+  x.fillText(new Date().toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long"}), P, ty + 102);
+  const cy = 356, rh = 72, ch = Math.max(rows.length, 1) * rh + 28;
+  x.fillStyle = "#fff"; rr(x, P, cy, W - 2 * P, ch, 32);
   rows.forEach((p, i) => {
-    const y = cy + 20 + i * rh;
-    if (i % 2 === 0) { x.fillStyle = "#FFF8DD"; rr(x, P + 20, y + 6, W - 2 * P - 40, rh - 12, 20); }
+    const y = cy + 14 + i * rh;
+    if (i % 2 === 0) { x.fillStyle = "#FFF8DD"; rr(x, P + 16, y + 4, W - 2 * P - 32, rh - 8, 18); }
     x.fillStyle = "#0d0d0d"; x.textBaseline = "middle"; x.textAlign = "left";
-    x.font = `800 ${story ? 56 : 44}px Poppins`; const g = p.gb + "";
-    x.fillText(g, P + 50, y + rh / 2); const gw = x.measureText(g).width;
-    x.font = `800 ${story ? 30 : 24}px Poppins`; x.fillText("GB", P + 56 + gw, y + rh / 2 + 6);
-    if (PO_HOT[id].includes(p.gb)) { const hx = P + 120 + gw; x.fillStyle = "#E8343C"; rr(x, hx, y + rh / 2 - 22, 130, 44, 22); x.fillStyle = "#fff"; x.font = "700 22px Poppins"; x.textAlign = "center"; x.fillText("Popular", hx + 65, y + rh / 2 + 1); }
-    x.fillStyle = "#0d0d0d"; x.textAlign = "right"; x.font = `800 ${story ? 52 : 42}px Poppins`;
-    x.fillText("GH¢" + p.price.toFixed(2), W - P - 50, y + rh / 2);
+    x.font = "800 42px Poppins"; const g = p.gb + "";
+    x.fillText(g, P + 44, y + rh / 2); const gw = x.measureText(g).width;
+    x.font = "800 24px Poppins"; x.fillText("GB", P + 50 + gw, y + rh / 2 + 5);
+    if (PO_HOT[id].includes(p.gb)) { const hx = P + 110 + gw; x.fillStyle = "#E8343C"; rr(x, hx, y + rh / 2 - 19, 114, 38, 19); x.fillStyle = "#fff"; x.font = "700 20px Poppins"; x.textAlign = "center"; x.fillText("Popular", hx + 57, y + rh / 2 + 1); }
+    x.fillStyle = "#0d0d0d"; x.textAlign = "right"; x.font = "800 40px Poppins";
+    x.fillText("GH¢" + p.price.toFixed(2), W - P - 44, y + rh / 2);
   });
   x.textAlign = "left"; x.textBaseline = "alphabetic";
-  if (story) {
-    const fy = H - footH;
-    x.fillStyle = "#0d0d0d"; x.fillRect(0, fy, W, footH);
-    const q = qrcode(0, "M"); q.addData(STATUS_LINK); q.make();
-    const n = q.getModuleCount(), qs = 200, cell = Math.floor((qs - 24) / n), qx = W - P - qs, qy = fy + 50, off = Math.floor((qs - cell * n) / 2);
-    x.fillStyle = "#fff"; rr(x, qx, qy, qs, qs, 18); x.fillStyle = "#0d0d0d";
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + off + c * cell, qy + off + r * cell, cell, cell);
-    x.fillStyle = "#FFC814"; x.font = "800 44px Poppins"; x.fillText("Buy in seconds", P, fy + 100);
-    x.fillStyle = "#fff"; x.font = "700 36px Poppins"; x.fillText("sethdatahub.pages.dev", P, fy + 160);
-    x.fillStyle = "#cfcfcf"; x.font = "500 28px Poppins"; x.fillText("Pay with MoMo · Delivered in minutes", P, fy + 210);
-    x.fillText("WhatsApp 020 642 1809", P, fy + 254);
-  } else {
-    x.fillStyle = "#0d0d0d"; x.font = "700 30px Poppins"; x.textAlign = "center";
-    x.fillText("sethdatahub.pages.dev  ·  WhatsApp 020 642 1809", W / 2, Math.min(H - 50, cy + ch + 70));
-  }
-  if (!rows.length) { x.fillStyle = "#0d0d0d"; x.font = "700 34px Poppins"; x.textAlign = "center"; x.fillText("Prices are loading…", W / 2, cy + 60); }
+  const footH = 222, fy = H - footH;
+  x.fillStyle = "#0d0d0d"; x.fillRect(0, fy, W, footH);
+  const q = qrcode(0, "M"); q.addData(STATUS_LINK); q.make();
+  const n = q.getModuleCount(), qs = 164, cell = Math.floor((qs - 20) / n), qx = W - P - qs, qy = fy + 29, off = Math.floor((qs - cell * n) / 2);
+  x.fillStyle = "#fff"; rr(x, qx, qy, qs, qs, 16); x.fillStyle = "#0d0d0d";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + off + c * cell, qy + off + r * cell, cell, cell);
+  x.fillStyle = "#FFC814"; x.font = "800 38px Poppins"; x.fillText("Buy in seconds", P, fy + 66);
+  x.fillStyle = "#fff"; x.font = "700 32px Poppins"; x.fillText("sethdatahub.pages.dev", P, fy + 114);
+  x.fillStyle = "#cfcfcf"; x.font = "500 24px Poppins"; x.fillText("Pay with MoMo · Delivered in minutes", P, fy + 156);
+  x.fillText("WhatsApp 020 642 1809", P, fy + 192);
+  if (!rows.length) { x.fillStyle = "#0d0d0d"; x.font = "700 34px Poppins"; x.textAlign = "center"; x.fillText("Prices are loading…", W / 2, cy + 50); }
   caption();
 }
 function caption(){
@@ -474,7 +465,7 @@ function caption(){
 const poBlob = () => new Promise(r => $("po").toBlob(r, "image/png"));
 const poName = () => `seth-data-${$("poNet").value}-prices-${new Date().toISOString().slice(0, 10)}.png`;
 const poEv = () => { try { navigator.sendBeacon(BRIDGE + "/e", JSON.stringify({t: "poster", k: $("poNet").value, s: ""})); } catch {} };
-$("poNet").onchange = $("poFmt").onchange = drawPoster;
+$("poNet").onchange = drawPoster;
 $("poNew").onclick = () => { capN++; caption(); };
 $("poCopy").onclick = async () => { try { await navigator.clipboard.writeText($("poCap").value); $("poMsg").className = "msg"; $("poMsg").textContent = "Caption copied."; } catch { $("poMsg").textContent = "Press and hold the caption to copy it."; } };
 $("poSave").onclick = async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(await poBlob()); a.download = poName(); a.click(); poEv(); };

@@ -221,6 +221,23 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .caution{background:#fff7e0;border:2px solid #f5c54a;border-radius:16px;padding:14px;margin-bottom:14px}
 .caution b{display:block;font-size:15px;margin-bottom:4px}
 .caution p{font-size:14px;color:#5b4300;margin-bottom:12px}
+.caution.stop{background:#fff1f1;border-color:#f3a5a8}
+.caution.stop b{color:#8a1218}
+.caution.stop p{color:#5a1a1d}
+.cau-any{display:block;width:100%;margin-top:10px;padding:8px 0 2px;font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.vcard{margin-top:16px;background:#fff;border-radius:20px;padding:14px 14px 4px;border-top:6px solid var(--red);box-shadow:0 8px 24px rgba(80,55,0,.14)}
+.vc-head{display:flex;gap:12px;align-items:flex-start}
+.vc-ic{width:40px;height:40px;border-radius:12px;background:#ffe3e4;color:#b3141b;display:grid;place-items:center;flex:0 0 auto}
+.vc-ic svg{width:22px;height:22px}
+.vc-head b{display:block;font-size:16px;line-height:1.3;letter-spacing:-.2px}
+.vc-head small{display:block;font-size:13.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.vc-row{display:flex;gap:8px;margin-top:12px}
+.vc-row .in{height:54px;font-size:19px;letter-spacing:1.5px;min-width:0}
+.vc-row .btn{min-height:54px;padding:0 18px;flex:0 0 auto}
+.vcard .hint{margin:6px 2px 8px}
+.vcard .hint:empty{min-height:0;margin:0 0 10px}
+.vcard .result{margin:0 0 12px}
+.res .btn{margin-top:12px}
 .row2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
 .row2 .btn{min-height:48px;font-size:15px}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
@@ -284,6 +301,18 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
     <div class="wrap">
       <h1>Buy data in seconds.</h1>
       <p>MTN, AT and Telecel from GH¢5. Pay with MoMo and get it in minutes, day or night.</p>
+      <form class="vcard" id="vcard" novalidate aria-labelledby="vcTitle">
+        <div class="vc-head">
+          <span class="vc-ic" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+          <div><b id="vcTitle">Buying MTN data? Check your number first.</b><small>If it isn't verified, your data only arrives after verification. That takes about 2 weeks.</small></div>
+        </div>
+        <div class="vc-row">
+          <input class="in" id="vcPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-label="MTN number to check" aria-describedby="vcHint">
+          <button class="btn btn-k" id="vcGo" type="submit">Check</button>
+        </div>
+        <p class="hint" id="vcHint" aria-live="polite"></p>
+        <div class="result" id="vcOut" aria-live="polite"></div>
+      </form>
       <button type="button" class="deal" id="deal" hidden><span><b id="dealTxt"></b><small id="dealEnd"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <a class="deal" id="ananseDeal" href="https://whatsapp.com/channel/0029VbCY45zLSmbkLrrszG3t" target="_blank" rel="noopener"><svg class="dic" aria-hidden="true"><use href="#i-spider"/></svg><span><b>Join Team Ananse</b><small>Free shout-outs for businesses</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
     </div>
@@ -427,7 +456,9 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <div class="caution" id="buyCaution" role="alert" hidden>
           <b id="cauTitle">Number not verified</b>
           <p id="cauMsg"></p>
-          <div class="row2"><button type="button" class="btn btn-o" id="cauNo">Cancel</button><button type="button" class="btn btn-k" id="cauYes">Proceed anyway</button></div>
+          <div class="row2" id="cauRow"><button type="button" class="btn btn-o" id="cauNo">Cancel</button><button type="button" class="btn btn-k" id="cauYes">Proceed anyway</button></div>
+          <a class="btn btn-wa btn-block" id="cauWa" href="#" target="_blank" rel="noopener" hidden><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>
+          <button type="button" class="cau-any" id="cauAny" hidden>Buy anyway and wait about 2 weeks</button>
         </div>
         <label class="remind" id="remindRow" hidden><input type="checkbox" id="remindMe"><span>Remind me to top up every 4 days</span></label>
         <button class="btn btn-k btn-block" id="buyGo" type="submit">Pay with MoMo</button>
@@ -651,10 +682,54 @@ function upsell(n, g){
 }
 bindPhone(buyPhone);
 buyPhone.addEventListener("input", () => { networkHint(); renderNums(); $("buyCaution").hidden = true; });
+/* MTN verification: one check shared by the home card, the checker and checkout */
+const vCache = new Map();
+async function checkNumber(phone){
+  if (vCache.has(phone)) return vCache.get(phone);
+  const d = await post("/verify", {phone});
+  const r = d && d.row; if (!d || !d.ok || !r) throw new Error("verify");
+  let v;
+  if (r.applicable === false) v = {kind:"na", title:"Not an MTN number", msg:"Verification is only needed for MTN numbers. You can buy for this number now."};
+  else if (r.verified === true || (r.purchase_allowed && !r.caution)) v = {kind:"ok", title:"Good to go", msg:"This number is verified. You can buy MTN data for it now."};
+  else if (/pend|review|process|submit/i.test(String(r.status || ""))) v = {kind:"wait", title:"Verification in progress", msg:"This number has been sent for verification. Please wait until it's approved before you buy. It takes about 2 weeks."};
+  else v = {kind:"bad", title:"Not verified yet", msg:"Don't buy for this number yet. If you do, the data only arrives after it's verified, which takes about 2 weeks. Send it to us and we'll verify it for you."};
+  vCache.set(phone, v);
+  return v;
+}
+function verdictHTML(v, phone, buyBtn){
+  const cls = v.kind === "ok" || v.kind === "na" ? "ok" : "bad";
+  const wa = v.kind === "bad" ? `<a class="btn btn-wa btn-block" href="${WA_VERIFY}${encodeURIComponent(phone)}" target="_blank" rel="noopener" data-action="verify-wa"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
+  const buy = buyBtn && v.kind === "ok" ? `<button type="button" class="btn btn-y btn-block" data-buyfor="${esc(phone)}">Choose a bundle</button>` : "";
+  return `<div class="res ${cls}"><b>${esc(v.title)}</b>${esc(v.msg)}${wa}${buy}</div>`;
+}
+function showVerifyStop(phone, v, ack){
+  $("cauTitle").textContent = v.kind === "wait" ? "Verification in progress" : "This number isn't verified yet";
+  $("cauMsg").textContent = v.kind === "wait"
+    ? "If you pay now, the data will only arrive after the number is approved. That takes about 2 weeks."
+    : "If you pay now, the data will only arrive after the number is verified. That takes about 2 weeks. Send it to us and we'll verify it for you, free.";
+  $("buyCaution").classList.add("stop");
+  $("cauRow").hidden = true;
+  $("cauWa").href = WA_VERIFY + encodeURIComponent(phone); $("cauWa").hidden = v.kind === "wait";
+  $("cauAny").hidden = false;
+  $("cauAny").onclick = () => { ev("vany", KEY(sel.net, sel.g)); startCheckout({...ack, ack_verify: true}); };
+  $("buyCaution").hidden = false;
+  ($("cauWa").hidden ? $("cauAny") : $("cauWa")).focus();
+}
+function resetCaution(){
+  $("buyCaution").classList.remove("stop");
+  $("cauRow").hidden = false; $("cauWa").hidden = true; $("cauAny").hidden = true;
+}
 async function startCheckout(ack){
   const phone = digits(buyPhone.value);
   if (phone.length !== 10 || phone[0] !== "0"){ buyPhone.setAttribute("aria-invalid", "true"); hint(buyHint, "Enter the full 10-digit number, e.g. 0241234567", "err"); buyPhone.focus(); return; }
-  save(phone); $("buyCaution").hidden = true;
+  save(phone); $("buyCaution").hidden = true; resetCaution();
+  if (GROUP[sel.net] === "mtn" && !net(sel.net).reg && !ack.ack_verify){
+    busy(buyGo, true, "Checking the number…");
+    let v = null;
+    try { v = await checkNumber(phone); } catch {}
+    busy(buyGo, false);
+    if (v && (v.kind === "bad" || v.kind === "wait")){ ev("vblock", KEY(sel.net, sel.g)); showVerifyStop(phone, v, ack); return; }
+  }
   busy(buyGo, true, "Starting payment…");
   if (!$("remindRow").hidden){
     const want = $("remindMe").checked, had = load("sdh_remind", false); store("sdh_remind", want);
@@ -665,6 +740,7 @@ async function startCheckout(ack){
     const d = await post("/checkout", {package_id: sel.pid, phone, k: KEY(sel.net, sel.g), s: SRC, r: REF, ...ack});
     if (d.ok && d.pay_url){ remember(phone); busy(buyGo, true, "Opening Paystack…"); location.href = d.pay_url; return; }
     busy(buyGo, false);
+    if (d.caution === "verification_caution" && !ack.ack_verify){ showVerifyStop(phone, {kind:"bad"}, ack); return; }
     if (d.caution){
       const isVerify = d.caution === "verification_caution";
       $("cauTitle").textContent = d.title || (isVerify ? "Number not verified" : "Already ordered recently");
@@ -713,17 +789,35 @@ $("verifyForm").addEventListener("submit", async e => {
   if (phone.length !== 10){ verifyPhone.setAttribute("aria-invalid", "true"); hint($("verifyHint"), "Enter the full 10-digit number", "err"); return; }
   hint($("verifyHint"), ""); busy(verifyGo, true, "Checking…"); verifyOut.innerHTML = "";
   try {
-    const d = await post("/verify", {phone});
-    const r = d.row; if (!d.ok || !r) throw new Error();
-    let cls = "", title;
-    if (r.applicable === false) title = "Not an MTN number";
-    else if (r.verified === true || (r.purchase_allowed && !r.caution)){ title = "Good to go"; cls = "ok"; }
-    else { title = "Needs verifying"; cls = "bad"; }
-    const wa = cls === "bad" ? `<a class="btn btn-wa btn-block" style="margin-top:12px" href="${WA_VERIFY}${encodeURIComponent(phone)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
-    verifyOut.innerHTML = `<div class="res ${cls}"><b>${title}</b>${esc(r.message || "")}${wa}</div>`;
+    save(phone);
+    verifyOut.innerHTML = verdictHTML(await checkNumber(phone), phone, false);
   } catch (err) {
     verifyOut.innerHTML = `<div class="res bad"><b>Couldn't check right now</b>Please try again, or ask us on WhatsApp.</div>`;
   } finally { busy(verifyGo, false); }
+});
+
+/* home page "check your number first" card */
+const vcPhone = $("vcPhone"), vcGo = $("vcGo"), vcOut = $("vcOut");
+bindPhone(vcPhone);
+vcPhone.value = saved();
+vcPhone.addEventListener("input", () => { vcOut.innerHTML = ""; hint($("vcHint"), ""); });
+$("vcard").addEventListener("submit", async e => {
+  e.preventDefault();
+  const phone = digits(vcPhone.value);
+  if (phone.length !== 10 || phone[0] !== "0"){ vcPhone.setAttribute("aria-invalid", "true"); hint($("vcHint"), "Enter the full 10-digit number, e.g. 0241234567", "err"); vcPhone.focus(); return; }
+  hint($("vcHint"), ""); busy(vcGo, true, "Checking…"); vcOut.innerHTML = "";
+  ev("vcheck");
+  try {
+    save(phone);
+    vcOut.innerHTML = verdictHTML(await checkNumber(phone), phone, true);
+  } catch (err) {
+    vcOut.innerHTML = `<div class="res bad"><b>Couldn't check right now</b>Please try again in a moment, or ask us on WhatsApp.</div>`;
+  } finally { busy(vcGo, false); }
+});
+vcOut.addEventListener("click", e => {
+  const b = e.target.closest("[data-buyfor]"); if (!b) return;
+  buyPhone.value = b.dataset.buyfor;
+  show("mtn", true);
 });
 
 /* add to home screen */

@@ -2,7 +2,7 @@
 // even on a weak connection, and shows top-up reminders. Always tries the
 // network first so prices and page updates show straight away. Never touches
 // payment or tracking calls.
-const CACHE = "sdh-v5";
+const CACHE = "sdh-v6";
 const META = "sdh-meta"; // last bundle name and which joke is next
 const BRIDGE = "https://seth-data-hub-bridge.eth--ata--ub--ridge.workers.dev";
 const SHELL = ["./", "manifest.webmanifest", "img/mtn.png", "img/telecel.png", "img/at.png", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon.png"];

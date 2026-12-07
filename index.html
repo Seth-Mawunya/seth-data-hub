@@ -157,6 +157,9 @@ section.block{padding:28px 0 0}
 .deal small{display:block;font-size:12.5px;color:var(--yellow);font-weight:600}
 .deal small:empty{display:none}
 .deal .chev{color:var(--yellow)}
+.deal .dic{width:24px;height:24px;flex:0 0 auto;color:var(--yellow)}
+a.deal{text-decoration:none}
+.deal:not([hidden])+.deal{margin-top:8px}
 .again{display:grid;grid-template-columns:40px 1fr 18px;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 12px;margin-bottom:20px;border-radius:16px;background:var(--cream);border:2px solid var(--yellow);text-align:left}
 .again b{display:block;font-size:15px;line-height:1.2}
 .again small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -262,6 +265,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
   <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><path d="M16 4.9a3.2 3.2 0 0 1 0 6.2M17.5 14.6c2.1.6 3.5 2.6 3.5 5.4"/></g></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></g></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v7h14v-7M12 8v12M12 8c-1.5-3-5-4-5.5-1.5S9.5 8 12 8c2.5 0 5-0 5.5-1.5S13.5 5 12 8"/></g></symbol>
+  <symbol id="i-spider" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v5"/><circle cx="12" cy="9" r="2.6" fill="currentColor"/><ellipse cx="12" cy="15.5" rx="3.4" ry="4.2" fill="currentColor"/><path d="M9.6 8 6 4.5 3 6M14.4 8 18 4.5 21 6M9 12 4.5 10.5 2 12.5M15 12l4.5-1.5 2.5 2M9 15.5l-4.5 1-2 3M15 15.5l4.5 1 2 3M10 18.5 7.5 22M14 18.5l2.5 3.5"/></g></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -281,6 +285,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
       <h1>Buy data in seconds.</h1>
       <p>MTN, AT and Telecel from GH¢5. Pay with MoMo and get it in minutes, day or night.</p>
       <button type="button" class="deal" id="deal" hidden><span><b id="dealTxt"></b><small id="dealEnd"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <a class="deal" id="ananseDeal" href="https://whatsapp.com/channel/0029VbCY45zLSmbkLrrszG3t" target="_blank" rel="noopener"><svg class="dic" aria-hidden="true"><use href="#i-spider"/></svg><span><b>Join Team Ananse</b><small>Free shout-outs for businesses</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
     </div>
   </section>
 

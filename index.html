@@ -386,7 +386,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
           <span><b>Track my order</b><small>See where your data is</small></span>
           <svg class="chev"><use href="#i-chev"/></svg>
         </a>
-        <a class="link-row" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener" data-action="verify">
+        <a class="link-row" href="https://wa.me/233206421809?text=Hello%20Seth%2C%20please%20I%20need%20your%20help%20to%20verify%20my%20MTN%20number%20so%20I%20can%20buy%20data%20from%20you.%0A%0AMy%20number%3A%20" target="_blank" rel="noopener" data-action="verify">
           <span class="ci"><svg><use href="#i-shield"/></svg></span>
           <span><b>Check my MTN number</b><small>Some numbers must be verified first</small></span>
           <svg class="chev"><use href="#i-chev"/></svg>
@@ -489,7 +489,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <button class="btn btn-k btn-block" id="verifyGo" type="submit">Check number</button>
       </form>
       <div class="result" id="verifyOut" aria-live="polite"></div>
-      <a class="alt" href="https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20" target="_blank" rel="noopener">Need it verified? <u>We do it free on WhatsApp</u></a>
+      <a class="alt" id="verifyAlt" href="https://wa.me/233206421809?text=Hello%20Seth%2C%20please%20I%20need%20your%20help%20to%20verify%20my%20MTN%20number%20so%20I%20can%20buy%20data%20from%20you.%0A%0AMy%20number%3A%20" target="_blank" rel="noopener">Need it verified? <u>We do it free on WhatsApp</u></a>
     </section>
 
     <section class="pane" data-pane="agent" hidden>
@@ -548,7 +548,10 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 <script>
 const BRIDGE = "https://seth-data-hub-bridge.eth--ata--ub--ridge.workers.dev";
 const STORE = "https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C";
-const WA_VERIFY = "https://wa.me/233206421809?text=Hi%20Seth%20Data%20Hub%2C%20please%20verify%20my%20MTN%20number%3A%20";
+/* WhatsApp draft to Seth with the customer's number already in it */
+const waVerify = phone => "https://wa.me/233206421809?text=" + encodeURIComponent(
+  "Hello Seth, please I need your help to verify my MTN number so I can buy data from you.\n\n" +
+  "My number: " + (phone || "") + (phone ? "\n\nPlease let me know when it's verified. Thank you." : ""));
 // [gb, price, store package id]; prices refresh live from the store on load
 const NETS = [
   {id:"mtn", name:"MTN", short:"MTN", tag:"", logo:"img/mtn.png", nid:3, items:[[1,5.00,36125],[2,9.50,36126],[3,15.50,36127],[4,20.50,36128],[5,25.50,36129],[6,28.50,36130],[7,34.50,36152],[8,38.00,36153],[10,45.50,36154],[15,67.50,36155],[20,88.00,36156],[25,109.50,36157],[30,132.00,36158],[40,171.99,36159],[50,215.01,36160],[100,426.00,36161]], hot:[1,10,20]},
@@ -698,7 +701,7 @@ async function checkNumber(phone){
 }
 function verdictHTML(v, phone, buyBtn){
   const cls = v.kind === "ok" || v.kind === "na" ? "ok" : "bad";
-  const wa = v.kind === "bad" ? `<a class="btn btn-wa btn-block" href="${WA_VERIFY}${encodeURIComponent(phone)}" target="_blank" rel="noopener" data-action="verify-wa"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
+  const wa = v.kind === "bad" ? `<a class="btn btn-wa btn-block" href="${waVerify(phone)}" target="_blank" rel="noopener" data-action="verify-wa"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
   const buy = buyBtn && v.kind === "ok" ? `<button type="button" class="btn btn-y btn-block" data-buyfor="${esc(phone)}">Choose a bundle</button>` : "";
   return `<div class="res ${cls}"><b>${esc(v.title)}</b>${esc(v.msg)}${wa}${buy}</div>`;
 }
@@ -709,7 +712,7 @@ function showVerifyStop(phone, v, ack){
     : "If you pay now, the data will only arrive after the number is verified. That takes about 2 weeks. Send it to us and we'll verify it for you, free.";
   $("buyCaution").classList.add("stop");
   $("cauRow").hidden = true;
-  $("cauWa").href = WA_VERIFY + encodeURIComponent(phone); $("cauWa").hidden = v.kind === "wait";
+  $("cauWa").href = waVerify(phone); $("cauWa").hidden = v.kind === "wait";
   $("cauAny").hidden = false;
   $("cauAny").onclick = () => { ev("vany", KEY(sel.net, sel.g)); startCheckout({...ack, ack_verify: true}); };
   $("buyCaution").hidden = false;
@@ -782,7 +785,8 @@ $("trackForm").addEventListener("submit", async e => {
 /* verify */
 const verifyPhone = $("verifyPhone"), verifyGo = $("verifyGo"), verifyOut = $("verifyOut");
 bindPhone(verifyPhone);
-function openVerify(){ verifyPhone.value = verifyPhone.value || saved(); hint($("verifyHint"), ""); verifyOut.innerHTML = ""; openPane("verify", "verifyTitle"); setTimeout(() => verifyPhone.focus({preventScroll:true}), 300); }
+verifyPhone.addEventListener("input", () => { const p = digits(verifyPhone.value); $("verifyAlt").href = waVerify(p.length === 10 ? p : ""); });
+function openVerify(){ verifyPhone.value = verifyPhone.value || saved(); $("verifyAlt").href = waVerify(digits(verifyPhone.value).length === 10 ? digits(verifyPhone.value) : ""); hint($("verifyHint"), ""); verifyOut.innerHTML = ""; openPane("verify", "verifyTitle"); setTimeout(() => verifyPhone.focus({preventScroll:true}), 300); }
 $("verifyForm").addEventListener("submit", async e => {
   e.preventDefault();
   const phone = digits(verifyPhone.value);

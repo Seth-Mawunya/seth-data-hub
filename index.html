@@ -250,6 +250,9 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .vcard .hint{margin:6px 2px 8px}
 .vcard .hint:empty{min-height:0;margin:0 0 10px}
 .vcard .result{margin:0 0 12px}
+.sur-who{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:0}
+.sur-who .net{align-items:center;justify-content:center;min-height:52px;padding:8px 4px}
+.sur-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .res .btn{margin-top:12px}
 .vcard.mini .vc-head,.vcard.mini .vc-row,.vcard.mini .hint{display:none}
 .vcard.mini{padding:12px 14px;border-top-width:0;border-left:6px solid var(--wa)}
@@ -344,6 +347,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
       </form>
       <button type="button" class="deal" id="deal" hidden><span><b id="dealTxt"></b><small id="dealEnd"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button type="button" class="deal" id="giftDeal" data-action="gift" hidden><svg class="dic" aria-hidden="true"><use href="#i-gift"/></svg><span><b id="giftDealTxt"></b><small id="giftDealSub"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button type="button" class="deal" id="surDeal" data-action="surprise"><svg class="dic" aria-hidden="true"><use href="#i-users"/></svg><span><b>Surprise your people with data</b><small>Bosses, shops, families: your own code</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <a class="deal" id="ananseDeal" href="https://whatsapp.com/channel/0029VbCY45zLSmbkLrrszG3t" target="_blank" rel="noopener"><svg class="dic" aria-hidden="true"><use href="#i-spider"/></svg><span><b>Join Team Ananse</b><small>Free shout-outs for businesses</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
     </div>
   </section>
@@ -570,6 +574,27 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <button class="btn btn-k btn-block" id="giftGo" type="submit">Claim free data</button>
       </form>
       <div class="result" id="giftOut" aria-live="polite"></div>
+    </section>
+
+    <section class="pane" data-pane="surprise" hidden>
+      <h3 class="sh-title" id="surTitle">Surprise your people with data</h3>
+      <p class="sh-sub">We make a free data code with your name. You share it, and they redeem their own data.</p>
+      <form id="surForm" novalidate>
+        <div class="nets sur-who" id="surWho" role="radiogroup" aria-label="Who is it for?">
+          <button type="button" role="radio" class="net" data-who="workers" aria-checked="true" tabindex="0"><b>Workers</b></button>
+          <button type="button" role="radio" class="net" data-who="customers" aria-checked="false" tabindex="-1"><b>Customers</b></button>
+          <button type="button" role="radio" class="net" data-who="family" aria-checked="false" tabindex="-1"><b>Family</b></button>
+        </div>
+        <div class="sur-2">
+          <div><label class="fl" for="surN">People</label><input class="in" id="surN" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="10"></div>
+          <div><label class="fl" for="surGb">GB for each</label><input class="in" id="surGb" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="2"></div>
+        </div>
+        <label class="fl" for="surCode">Your code: a name or phrase</label>
+        <input class="in" id="surCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="BOSSKOJO" aria-describedby="surHint">
+        <p class="hint" id="surHint" aria-live="polite">Letters and numbers only, no spaces.</p>
+        <a class="btn btn-wa btn-block" id="surGo" href="https://wa.me/233206421809" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Send it on WhatsApp</a>
+        <p class="fine">You don't pay here. We tell you the price on WhatsApp first.</p>
+      </form>
     </section>
 
     <section class="pane" data-pane="agent" hidden>
@@ -1310,6 +1335,29 @@ $("giftForm").addEventListener("submit", async e => {
   } finally { busy(giftGo, false); }
 });
 giftOut.addEventListener("click", e => { if (!e.target.closest("[data-gifttrack]")) return; trackPhone.value = giftDone()?.phone || ""; openTrack(); });
+/* surprise your people: a boss, shop or family head asks for a code. It only writes the WhatsApp message */
+const SUR = {workers: ["my workers", "BOSSKOJO"], customers: ["my customers", "ESIFOODS"], family: ["my family", "MENSAHFAMILY"]};
+let surWho = "workers";
+function surSync(){
+  const n = +$("surN").value, gb = +$("surGb").value, code = $("surCode").value;
+  $("surGo").href = WA_BASE + encodeURIComponent(`Hi Seth, I want to surprise ${SUR[surWho][0]} with data.\n\n` +
+    (n ? `People: ${n}\n` : "") + (gb ? `Data for each: ${gb}GB\n` : "") + (code ? `Code: ${code}\n` : "") + (n || gb || code ? "\n" : "") + "How much will it cost?");
+}
+function surPick(b){
+  surWho = b.dataset.who;
+  [...$("surWho").children].forEach(x => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; });
+  $("surCode").placeholder = SUR[surWho][1]; surSync();
+}
+$("surWho").addEventListener("click", e => { const b = e.target.closest(".net"); if (b) surPick(b); });
+$("surWho").addEventListener("keydown", e => {
+  const k = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key]; if (!k) return;
+  const bs = [...$("surWho").children], nb = bs[(bs.indexOf(document.activeElement) + k + bs.length) % bs.length];
+  nb.focus(); surPick(nb); e.preventDefault();
+});
+["surN", "surGb"].forEach(i => $(i).addEventListener("input", () => { $(i).value = digits($(i).value).replace(/^0+/, ""); surSync(); }));
+$("surCode").addEventListener("input", () => { $("surCode").value = $("surCode").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); surSync(); });
+$("surForm").addEventListener("submit", e => { e.preventDefault(); $("surGo").click(); });
+function openSurprise(){ ev("tap", "surprise"); surSync(); openPane("surprise", "surTitle"); }
 /* invite friends, get free data */
 let refGoal = 5, refReward = "1GB free";
 const SHARE_SITE = "https://sethdatahub.pages.dev/";
@@ -1429,6 +1477,7 @@ document.addEventListener("click", e => {
   else if (a.dataset.action === "verify") openVerify();
   else if (a.dataset.action === "invite") openInvite();
   else if (a.dataset.action === "gift") openGift();
+  else if (a.dataset.action === "surprise") openSurprise();
   else if (a.dataset.action === "bulk") openBulk(a.closest("#buyForm") && sel ? {phone: digits(buyPhone.value), key: KEY(sel.net, sel.g)} : null);
   else if (a.dataset.action === "agent"){ ev("tap", "agent"); agentCalc(); openPane("agent", "agentTitle"); }
   else openBuy(a.dataset.net, +a.dataset.gb);
@@ -1458,6 +1507,7 @@ $("yr").textContent = new Date().getFullYear();
   else if (go === "verify") openVerify();
   else if (go === "invite") openInvite();
   else if (go === "gift") openGift();
+  else if (go === "surprise") openSurprise();
   else if (go === "bulk") openBulk();
   else if (qs.has("again")) buyAgain();
 })();

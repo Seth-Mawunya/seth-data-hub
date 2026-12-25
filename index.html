@@ -892,7 +892,9 @@ function bkSync(){
   $("bulkAdd").hidden = rows.length >= BK_MAX;
   $("bulkCount").textContent = `${ready.length} ${ready.length === 1 ? "number" : "numbers"}`;
   $("bulkTotal").textContent = bkSum(ready);
-  $("bulkWa").href = WA_BASE + encodeURIComponent("Hello Seth, please I want to buy data for these numbers and pay once.\n\n" + ready.map((r, i) => `${i + 1}. ${r.phone} - ${r.name} - ${cedi(r.price)}`).join("\n") + `\n\nTotal: ${bkSum(ready)}\n\nPlease tell me how to pay. Thank you.`);
+  /* one "number GB" per line under each network: Seth can paste the lines straight into the portal's bulk order */
+  const groups = NETS.filter(n => ready.some(r => r.net === n.id)).map(n => `${n.name} (number and GB)\n` + ready.filter(r => r.net === n.id).map(r => `${r.phone} ${parseKey(r.key).g}`).join("\n"));
+  $("bulkWa").href = WA_BASE + encodeURIComponent(`Hello Seth, please I want to buy data for these ${ready.length} numbers and pay once.\n\n${groups.join("\n\n")}\n\nTotal: ${bkSum(ready)}\n\nPlease tell me how to pay. Thank you.`);
 }
 /* returns the rows when every one is complete, or shows what to fix */
 function bkValid(){

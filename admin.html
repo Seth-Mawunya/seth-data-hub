@@ -182,12 +182,12 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 
     <section class="card">
       <h2>Invite rewards</h2>
-      <p class="sub">Customers share their own link from the site. When enough friends buy, check those orders in your store dashboard, send the reward, then tap "Mark sent".</p>
+      <p class="sub">Customers share their own link from the site. The site checks each friend's order with the store every 10 minutes and counts it only when the data is delivered. When a reward is due, send it from your dashboard, then tap "Mark sent".</p>
       <div class="two">
         <div><label for="rG">Friends needed</label><input class="in" id="rG" type="number" min="1" max="50" inputmode="numeric"></div>
         <div><label for="rR">Reward</label><input class="in" id="rR" maxlength="30" placeholder="1GB free"></div>
       </div>
-      <div class="btns"><span></span><button class="btn btn-k" type="button" id="rSave">Save</button></div>
+      <div class="btns"><button class="btn btn-o" type="button" id="rCheck">Check orders</button><button class="btn btn-k" type="button" id="rSave">Save</button></div>
       <div class="msg" id="rMsg"></div>
       <p class="sub" style="margin:6px 0 0"><b id="rTotal">0</b> customers have an invite link.</p>
       <div id="refList"></div>
@@ -474,22 +474,28 @@ $("vCopy").onclick = async e => {
 };
 
 /* invite rewards */
-function renderRefs(list, c){
-  const goal = c.ref_goal ?? 5, reward = c.ref_reward || "1GB free", by = {};
-  list.forEach(x => { (by[x.code] ||= {phone: x.phone, code: x.code, rewards: x.rewards, hits: []}).hits.push(x); });
-  const people = Object.values(by).sort((a, b) => b.hits.length - a.hits.length);
+const R_WHY = {unpaid: "didn't pay", own: "own number or phone", twice: "counted 2 times already", late: "never delivered"};
+function renderRefs(list){
+  const people = list.sort((a, b) => (b.friends >= b.goal) - (a.friends >= a.goal) || b.friends - a.friends);
+  const line = f => `…${esc(f.b)} ${esc(label(f.k))}: ` + (f.s === "paid" ? `counted${f.r > 0 ? " for the next reward" : f.r < 0 ? " for an earlier reward" : ""}` : f.s === "no" ? `not counted, ${R_WHY[f.why] || "refused"}` : f.s === "seen" ? "not delivered yet" : "checking payment") + `, ${new Date(f.at).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}${f.order ? ` (${esc(f.order)})` : ""}`;
   $("refList").innerHTML = people.length ? people.map(p => {
-    const due = p.hits.length >= goal;
-    const wa = "https://wa.me/233" + p.phone.slice(1) + "?text=" + encodeURIComponent(`Hello! ${p.hits.length} of your friends bought data with your Seth Data Hub link. Your ${reward} is on the way. Thank you, keep sharing!`);
-    return `<div class="ref${due ? " due" : ""}"><div class="top"><b>${esc(p.phone)}</b><span>${p.hits.length} of ${goal}${due ? " · reward due" : ""}</span></div>
-      <small>${p.hits.map(h => `${esc(h.buyer)} ${esc(label(h.k))}, ${new Date(h.at).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}`).join(" · ")}${p.rewards ? `<br>Rewarded ${p.rewards} time${p.rewards === 1 ? "" : "s"} before` : ""}</small>
-      ${due ? `<div class="acts"><a class="btn btn-o" href="${wa}" target="_blank" rel="noopener">Message them</a><button class="btn btn-k" type="button" data-reward="${esc(p.code)}">Mark sent</button></div>` : ""}</div>`;
-  }).join("") : `<p class="empty" style="margin-top:8px">No friends have bought with an invite link yet.</p>`;
+    const due = p.friends >= p.goal;
+    const wa = "https://wa.me/233" + p.phone.slice(1) + "?text=" + encodeURIComponent(`Hello! ${p.goal} of your friends bought data with your Seth Data Hub link. Your ${p.reward} is on the way. Thank you, keep sharing!`);
+    return `<div class="ref${due ? " due" : ""}"><div class="top"><b>${esc(p.phone)}</b><span>${p.friends} of ${p.goal}${due ? ` · send ${esc(p.reward)}` : ""}</span></div>
+      <small>${p.list.map(line).join("<br>")}${p.saved ? `<br>${p.saved} kept for the next reward` : ""}${p.rewards ? `<br>Rewarded ${p.rewards} time${p.rewards === 1 ? "" : "s"} before` : ""}</small>
+      ${due ? `<div class="acts"><a class="btn btn-o" href="${wa}" target="_blank" rel="noopener">Message them</a><button class="btn btn-k" type="button" data-reward="${esc(p.code)}" data-n="${p.rewards + 1}">Mark sent</button></div>` : ""}</div>`;
+  }).join("") : `<p class="empty" style="margin-top:8px">No friends have used an invite link yet.</p>`;
 }
+$("rCheck").onclick = async () => {
+  const b = $("rCheck"), m = $("rMsg"); b.disabled = true; m.className = "msg"; m.textContent = "Checking…";
+  try { const d = await api("/admin/ref-check", {}); m.textContent = `${d.checked} checked, ${d.counted} counted, ${d.left} still waiting.`; await loadStats(); }
+  catch (e) { m.className = "msg err"; m.textContent = e.message; }
+  b.disabled = false;
+};
 $("refList").onclick = async e => {
   const b = e.target.closest("[data-reward]"); if (!b) return;
   b.disabled = true;
-  try { await api("/admin/ref-reward", {code: b.dataset.reward}); await loadStats(); }
+  try { await api("/admin/ref-reward", {code: b.dataset.reward, n: +b.dataset.n}); await loadStats(); }
   catch (err) { b.disabled = false; $("rMsg").className = "msg err"; $("rMsg").textContent = err.message; }
 };
 $("rSave").onclick = async () => {

@@ -183,6 +183,17 @@ a.deal{text-decoration:none}
 .inv-steps{display:grid;gap:8px;margin:4px 0 14px;font-size:14.5px}
 .inv-steps div{display:flex;gap:10px;align-items:flex-start}
 .inv-steps b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:13px}
+.inv-f{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14.5px}
+.inv-f span{flex:1;min-width:0}
+.inv-f b,.inv-f small{display:block;line-height:1.35}
+.inv-f small{font-size:13px;color:var(--muted)}
+.inv-f em{flex:0 0 auto;font-style:normal;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:#fff;color:var(--muted)}
+.inv-f em.ok{background:#e9f9ef;color:#0f5f31}
+.inv-f em.no{background:#fff1f1;color:#8a1218}
+.inv-rules{background:var(--cream);margin:14px 0 0}
+.inv-rules summary::after{background:#fff}
+.inv-rules ul{padding:0 16px 14px 34px;font-size:14px;line-height:1.5;color:var(--muted);display:grid;gap:6px}
+.inv-rules li b{color:var(--ink)}
 .earn{display:grid;justify-items:center;background:var(--cream);border-radius:16px;padding:14px;margin-top:6px}
 .earn small{font-size:13.5px;color:var(--muted)}
 .earn b{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.15}
@@ -469,6 +480,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
       <details><summary>Why must my MTN number be verified?</summary><p>Some MTN numbers must be verified before they can receive data from us. If you buy for a number that isn't verified, the data only arrives after it's verified, which takes about 2 weeks. Check your number at the top of this page first. If it isn't verified, tap "Verify it free on WhatsApp" and we'll do it for you.</p></details>
       <details><summary>Can I buy for someone else?</summary><p>Yes. Enter their number instead of yours. Check it carefully before you pay.</p></details>
       <details><summary>I typed the wrong number. Can I get it back?</summary><p>No. Once data is sent to a number, the network can't reverse it. Always check the number twice.</p></details>
+      <details><summary>How do I get free data for inviting friends?</summary><p>Tap "Invite friends, get free data", enter your number and share your link. A friend counts when they buy 1GB or more with it and the data is delivered. You can see every friend and why they counted or not. The same friend counts 2 times at most.</p></details>
       <details><summary>Is it safe?</summary><p>Yes. You pay through Paystack, a secure payment service, and the data comes straight from the network. Try 1GB first and see how fast it lands.</p></details>
     </div>
   </section>
@@ -611,20 +623,31 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
       <h3 class="sh-title" id="inviteTitle">Invite friends, get free data</h3>
       <p class="sh-sub" id="invSub">Share your link. When 5 friends buy data with it, you get 1GB free.</p>
       <form id="invForm" novalidate>
-        <div class="inv-steps"><div><b>1</b><span>Enter your number to get your own link.</span></div><div><b>2</b><span>Share it on WhatsApp or your status.</span></div><div><b>3</b><span>We send your free data to this number.</span></div></div>
-        <input class="in" id="invPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-label="Your number" required>
+        <div class="inv-steps"><div><b>1</b><span>Enter your number to get your own link.</span></div><div><b>2</b><span>Share it. Your friends buy 1GB or more on their own phones.</span></div><div><b>3</b><span>Watch each friend count here, then get your free data.</span></div></div>
+        <input class="in" id="invPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-label="Your number" aria-describedby="invHint" required>
         <p class="hint" id="invHint" aria-live="polite"></p>
         <button class="btn btn-k btn-block" id="invGo" type="submit">Get my link</button>
       </form>
       <div id="invOut" hidden>
-        <div class="earn"><small>Friends who bought</small><b id="invN">0 of 5</b><div class="inv-bar" style="width:100%"><i id="invBar"></i></div><small id="invLeft"></small></div>
+        <div class="earn"><small>Friends counted</small><b id="invN">0 of 5</b><div class="inv-bar" style="width:100%"><i id="invBar"></i></div><small id="invLeft"></small></div>
+        <a class="btn btn-wa btn-block" id="invTell" href="#" target="_blank" rel="noopener" style="margin-top:12px" hidden><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Ask for my free data</a>
         <div class="inv-link" id="invLink"></div>
         <div class="how-btns">
           <a class="btn btn-y btn-block" id="invShare" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
           <button class="btn btn-o btn-block" id="invCopy" type="button">Copy my link</button>
         </div>
-        <p class="fine">Friends count once each and must buy with your link. We check orders before sending your data.</p>
+        <h4 class="fl">Your friends</h4>
+        <div id="invList"></div>
       </div>
+      <details class="inv-rules" id="invRules"><summary>How we count</summary><ul>
+        <li>A friend counts when their data is <b>delivered</b>. Opening your link or starting to pay is not enough.</li>
+        <li>They can buy any bundle of 1GB or more, on any network, with their own number on their own phone.</li>
+        <li>Your own number and your own phone don't count.</li>
+        <li>The same friend counts <b>once per reward</b>, and <b>2 times at most</b> in all.</li>
+        <li>Extra friends are kept for your next reward.</li>
+        <li>A friend who doesn't pay within 24 hours is taken off. They can still use your link later.</li>
+        <li>If we change the reward, the one you've started stays the same.</li>
+      </ul></details>
     </section>
 
     <section class="pane" data-pane="install" hidden>
@@ -863,7 +886,7 @@ async function startCheckout(ack){
     if (want) await Promise.race([setupReminder(sel.name, had).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
   }
   try {
-    const d = await post("/checkout", {package_id: sel.pid, phone, k: KEY(sel.net, sel.g), s: SRC, r: REF, ...ack});
+    const d = await post("/checkout", {package_id: sel.pid, phone, k: KEY(sel.net, sel.g), s: SRC, r: REF, device: deviceId(), ...ack});
     if (d.ok && d.pay_url){ remember(phone); busy(buyGo, true, "Opening Paystack…"); location.href = d.pay_url; return; }
     busy(buyGo, false);
     if (d.caution === "verification_caution" && !ack.ack_verify){ showVerifyStop(phone, {kind:"bad"}, ack); return; }
@@ -961,7 +984,7 @@ const bkVerify = list => list.length === 1 ? waVerify(list[0].phone) : WA_BASE +
 async function bkLink(r){
   r.note = ""; r.url = "";
   try {
-    const d = await post("/checkout", {package_id: r.pid, phone: r.phone, k: r.key, s: SRC, r: bkPay.some(x => x.url) ? "" : REF, ...(r.dup ? {ack_dup: true} : {})});
+    const d = await post("/checkout", {package_id: r.pid, phone: r.phone, k: r.key, s: SRC, r: bkPay.some(x => x.url) ? "" : REF, device: deviceId(), ...(r.dup ? {ack_dup: true} : {})});
     if (d.ok && /^https:\/\//.test(d.pay_url || "")){ r.url = d.pay_url; r.dup = false; bkFails = 0; }
     else if (d.caution === "verification_caution"){ r.unverified = true; r.out = "Not verified yet"; }
     else if (d.caution){ r.dup = true; r.note = d.message || "Already ordered recently"; }
@@ -1365,11 +1388,24 @@ function inviteText(){
   $("invRowTxt").textContent = `Get ${refReward} when ${refGoal} friend${refGoal === 1 ? "" : "s"} buy`;
   $("invSub").textContent = `Share your link. When ${refGoal} friend${refGoal === 1 ? "" : "s"} buy data with it, you get ${refReward}.`;
 }
+const INV_NO = {unpaid: "Didn't finish paying", own: "Bought with your number or on your phone", twice: "Already counted 2 times", late: "The data was never delivered"};
+const invDay = ms => new Date(ms).toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "Africa/Accra"});
+function invFriend(f){
+  const [tag, cls, note] = f.s === "paid" ? ["Counted", "ok", "Data delivered, " + invDay(f.at) + (f.r > 0 ? ". Kept for your next reward" : f.r < 0 ? ". Used for an earlier reward" : "")]
+    : f.s === "seen" ? ["On the way", "", "Order found. Counts when the data is delivered"]
+    : f.s === "wait" ? ["Waiting", "", "Went to pay, " + invDay(f.at) + ". We're checking the order"]
+    : ["Not counted", "no", INV_NO[f.why] || "This order can't count"];
+  return `<div class="inv-f"><span><b>Friend •••${esc(f.b)}</b><small>${esc(note)}</small></span><em class="${cls}">${tag}</em></div>`;
+}
 function showInv(d){
-  const goal = d.goal || refGoal, n = Math.min(d.friends || 0, goal), link = `${SHARE_SITE}?r=${d.code}&s=invite`;
+  const goal = d.goal || refGoal, n = Math.min(d.friends || 0, goal), link = `${SHARE_SITE}?r=${d.code}&s=invite`, won = n >= goal, reward = d.reward || refReward;
   $("invN").textContent = `${n} of ${goal}`;
   $("invBar").style.width = Math.round(n / goal * 100) + "%";
-  $("invLeft").textContent = n >= goal ? "You did it! We'll check and send your free data." : `${goal - n} more to get ${d.reward || refReward}`;
+  $("invLeft").textContent = won ? `You did it! Your ${reward} is ready to be sent.` : `${goal - n} more to get ${reward}` + (d.waiting ? `, ${d.waiting} being checked` : "");
+  $("invTell").hidden = !won;
+  $("invTell").href = WA_BASE + encodeURIComponent(`Hi Seth, ${goal} friends have bought data with my link. Please send my ${reward}.\n\nMy invite code: ${d.code}`);
+  $("invList").innerHTML = ((d.sent || []).map(x => `<div class="inv-f"><span><b>${esc(x.reward)} sent to you</b><small>${invDay(x.at)}</small></span><em class="ok">Reward ${+x.n}</em></div>`).join("") + (d.list || []).map(invFriend).join(""))
+    || `<div class="inv-f"><span><b>Nobody yet</b><small>Each friend who buys with your link shows here.</small></span></div>`;
   $("invLink").textContent = link;
   const text = `I buy my data from Seth Data Hub. Cheap MTN, AT and Telecel bundles, pay with MoMo and it lands in minutes.
 Try it here 👉 ${link}`;
@@ -1380,7 +1416,7 @@ async function openInvite(){
   ev("tap", "invite");
   $("invPhone").value = $("invPhone").value || saved(); hint($("invHint"), "");
   const mine = load("sdh_myref", "");
-  $("invForm").hidden = !!mine; $("invOut").hidden = !mine;
+  $("invForm").hidden = !!mine; $("invOut").hidden = !mine; $("invRules").open = !mine;
   openPane("invite", "inviteTitle");
   if (mine) fetch(BRIDGE + "/ref?c=" + mine).then(r => r.json()).then(d => { if (d.ok) showInv(d); else { store("sdh_myref", ""); $("invForm").hidden = false; $("invOut").hidden = true; } }).catch(() => {});
 }
@@ -1391,10 +1427,10 @@ $("invForm").addEventListener("submit", async e => {
   if (phone.length !== 10 || phone[0] !== "0"){ hint($("invHint"), "Enter your full 10-digit number, e.g. 0241234567", "err"); $("invPhone").focus(); return; }
   busy($("invGo"), true, "Getting your link…");
   try {
-    const d = await post("/ref", {phone});
+    const d = await post("/ref", {phone, device: deviceId()});
     busy($("invGo"), false);
     if (!d.ok){ hint($("invHint"), d.message || "Please try again.", "err"); return; }
-    store("sdh_myref", d.code); save(phone); showInv(d);
+    store("sdh_myref", d.code); save(phone); $("invRules").open = false; showInv(d); sheet.scrollTop = 0;
   } catch { busy($("invGo"), false); hint($("invHint"), "Connection problem. Check your data and try again.", "err"); }
 });
 $("invShare").addEventListener("click", () => ev("refshare"));

@@ -79,6 +79,9 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 .po{width:100%;border-radius:14px;margin-top:12px;display:block;background:var(--cream)}
 .cap{width:100%;min-height:96px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdf5;font:inherit;font-size:14px;margin-top:10px;resize:vertical}
 .pic .btn{min-height:44px;font-size:14px}
+#vGo,#vCopy .btn{padding:0 6px}
+.r .bad{color:var(--red)}
+.r .good{color:var(--green)}
 </style>
 </head>
 <body>
@@ -116,6 +119,31 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
       </div>
       <div class="mini"><span>App installs <b id="sI">0</b></span><span>Reminder sign-ups <b id="sR">0</b></span><span>Reminders waiting <b id="sW">0</b></span><span>"I still have data" <b id="sZ">0</b></span><span>Group enquiries <b id="sG">0</b></span><span>Advertiser enquiries <b id="sA">0</b></span><span>Bigger-bundle switches <b id="sU">0</b></span><span>Invite links shared <b id="sS">0</b></span><span>Number checks <b id="sVC">0</b></span><span>Stopped at payment (not verified) <b id="sVB">0</b></span><span>Bought anyway <b id="sVA">0</b></span><span>Came back verified <b id="sVN">0</b></span></div>
       <p class="sub" style="margin:10px 0 0">"Went to pay" means the Paystack page opened. Check your store dashboard for completed orders.</p>
+    </section>
+
+    <section class="card">
+      <h2>Check many numbers</h2>
+      <p class="sub">Paste MTN numbers to see which ones are verified. Up to 200 at a time.</p>
+      <label for="vIn">Numbers</label>
+      <textarea class="cap" id="vIn" style="margin-top:0" inputmode="tel" placeholder="0241234567&#10;0551234567"></textarea>
+      <div class="btns"><button class="btn btn-o" type="button" id="vClear">Clear</button><button class="btn btn-k" type="button" id="vGo">Check numbers</button></div>
+      <div class="msg" id="vMsg" role="status"></div>
+      <div class="big" id="vSum" style="margin-top:8px" hidden>
+        <div><b id="vOk">0</b><small>Verified</small></div>
+        <div><b id="vNo">0</b><small>Not verified</small></div>
+        <div><b id="vNa">0</b><small>Not MTN</small></div>
+      </div>
+      <div class="btns" id="vCopy" style="margin-bottom:12px" hidden><button class="btn btn-o" type="button" data-vcopy="no">Copy not verified</button><button class="btn btn-o" type="button" data-vcopy="ok">Copy verified</button></div>
+      <div class="rows" id="vList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Gift winners</h2>
+      <p class="sub">Everyone who claimed free data on your site. Full numbers are only for you.</p>
+      <div id="gList"></div>
+      <div class="btns" id="gBtns" hidden><span></span><button class="btn btn-k" type="button" id="gCopy">Copy for an ad</button></div>
+      <div class="msg" id="gMsg" role="status"></div>
+      <p class="sub" style="margin:6px 0 0">The copied list hides the middle of each number. Ask a winner before you use their name, words or full number.</p>
     </section>
 
     <section class="card">
@@ -260,9 +288,10 @@ async function loadStats(){
   renderRefs(d.refs || [], rc); $("rTotal").textContent = d.refTotal || 0;
   if (document.activeElement !== $("rG")) $("rG").value = rc.ref_goal ?? 5;
   if (document.activeElement !== $("rR") && !$("rR").value) $("rR").value = rc.ref_reward || "1GB free";
+  renderGifts(d.claims || [], rc.promo);
   const by = (field, types) => { const m = {}; d.rows.forEach(r => { if (!types.includes(r.type)) return; const k = r[field]; m[k] ||= {tap: 0, pay: 0, view: 0}; m[k][r.type] += r.n; }); return m; };
   const b = by("key", ["tap", "pay"]);
-  rows($("top"), Object.entries(b).filter(([k]) => k && k !== "agent").map(([k, v]) => ({name: label(k), a: v.tap, b: v.pay, s: v.pay * 1000 + v.tap})).sort((x, y) => y.s - x.s).slice(0, 8), ["Taps", "To pay"]);
+  rows($("top"), Object.entries(b).filter(([k]) => /^(afa|[a-z]+-[\d.]+)$/.test(k)).map(([k, v]) => ({name: label(k), a: v.tap, b: v.pay, s: v.pay * 1000 + v.tap})).sort((x, y) => y.s - x.s).slice(0, 8), ["Taps", "To pay"]);
   const s = by("src", ["view", "pay"]);
   rows($("src"), Object.entries(s).map(([k, v]) => ({name: SRC_NAMES[k] || k, a: v.view, b: v.pay, s: v.view})).sort((x, y) => y.s - x.s), ["Visits", "To pay"]);
   const c = d.config || {};
@@ -383,6 +412,68 @@ $("pOff").onclick = async () => {
     $("pMsg").className = "msg"; $("pMsg").textContent = "Partner card removed.";
   } catch (e) { $("pMsg").className = "msg err"; $("pMsg").textContent = e.message; }
 };
+/* gift winners */
+let gWon = [], gGb = 2;
+const hideNo = p => `${p.slice(0, 3)} *** **${p.slice(-2)}`;
+function renderGifts(list, promo){
+  const gb = gGb = (promo && promo.gb) || 2; gWon = list.filter(x => x.state === "ok");
+  $("gBtns").hidden = !gWon.length;
+  $("gList").innerHTML = list.length ? (promo ? `<p class="empty"><b>${gWon.filter(x => x.code === promo.code).length} of ${promo.max}</b> gifts claimed</p>` : "") + list.map(x => {
+    const ok = x.state === "ok";
+    const wa = "https://wa.me/233" + x.phone.slice(1) + "?text=" + encodeURIComponent(`Hello! Congratulations on your free ${gb}GB from Seth Data Hub. Has the data landed? If you're happy, please send me your first name, your area and a few words about it. Can I share them in my adverts? It's fine to say no.`);
+    return `<div class="ref"><div class="top"><b>${esc(x.phone)}</b><span>${ok ? "Claimed" : "Not confirmed"}</span></div>
+      <small>${esc(new Date(x.created).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}${ok ? "" : ". The store didn't answer, so check Store promos on your portal."}</small>
+      ${ok ? `<div class="acts"><a class="btn btn-o" href="${wa}" target="_blank" rel="noopener">Ask for a review</a></div>` : ""}</div>`;
+  }).join("") : `<p class="empty">Nobody has claimed yet.</p>`;
+}
+$("gCopy").onclick = async () => {
+  const m = $("gMsg");
+  try { await navigator.clipboard.writeText(`Congratulations to our free ${gGb}GB winners:\n` + gWon.slice().reverse().map((x, i) => `${i + 1}. ${hideNo(x.phone)}`).join("\n")); m.className = "msg"; m.textContent = "Winners copied, with numbers hidden."; }
+  catch { m.className = "msg err"; m.textContent = "Couldn't copy. Please try again."; }
+};
+/* check many numbers */
+const V_MAX = 200, V_TXT = {no: ["Not verified", "bad"], retry: ["Couldn't check", "bad"], na: ["Not MTN", ""], ok: ["Verified", "good"]};
+let vRes = [], vRun = 0;
+function vParse(t){
+  const out = [];
+  t = t.replace(/(?<!\d)(?:\+?233|0)(?:[ \u00a0-]?\d){9}(?!\d)/g, m => { out.push("0" + m.replace(/\D/g, "").slice(-9)); return " "; })
+    .replace(/(?<!\d)[25]\d{8}(?!\d)/g, m => { out.push("0" + m); return " "; }); // Excel drops the first 0
+  return {list: [...new Set(out)], bad: (t.match(/\d{6,}/g) || []).length};
+}
+function vShow(){
+  const n = k => vRes.filter(x => x.status === k).length;
+  $("vSum").hidden = $("vCopy").hidden = !vRes.length;
+  $("vOk").textContent = n("ok"); $("vNo").textContent = n("no"); $("vNa").textContent = n("na");
+  document.querySelectorAll("[data-vcopy]").forEach(b => { b.disabled = !n(b.dataset.vcopy); b.style.opacity = b.disabled ? .45 : 1; });
+  $("vList").innerHTML = Object.keys(V_TXT).flatMap(k => vRes.filter(x => x.status === k)).map(x => `<div class="r"><span>${esc(x.phone)}</span><span class="${V_TXT[x.status][1]}">${V_TXT[x.status][0]}</span></div>`).join("");
+}
+$("vGo").onclick = async () => {
+  const {list, bad} = vParse($("vIn").value), m = $("vMsg"), say = (t, err) => { m.className = "msg" + (err ? " err" : ""); m.textContent = t; };
+  if (!list.length) return say("Paste at least one 10-digit number, like 0241234567.", true);
+  if (list.length > V_MAX) return say(`That's ${list.length} numbers. Check up to ${V_MAX} at a time.`, true);
+  const run = ++vRun; vRes = []; vShow(); $("vGo").disabled = true;
+  let stop = "";
+  for (let i = 0; i < list.length && !stop; i += 10){
+    say(`Checking ${Math.min(i + 10, list.length)} of ${list.length}…`);
+    const part = list.slice(i, i + 10); let got;
+    try { got = (await api("/admin/verify", {phones: part})).results; } catch (e) { stop = e.message; }
+    if (run !== vRun) return;
+    if (!got){ vRes.push(...list.slice(i).map(phone => ({phone, status: "retry"}))); vShow(); break; }
+    vRes.push(...got);
+    if (got.some(x => x.busy)){ stop = "The store is busy. Wait a minute, then check the rest."; vRes.push(...list.slice(i + 10).map(phone => ({phone, status: "retry"}))); }
+    vShow();
+  }
+  $("vGo").disabled = false;
+  const miss = vRes.filter(x => x.status === "retry").length;
+  say(stop || (miss ? `${miss} couldn't be checked. Please try those again.` : `Done. ${list.length} ${list.length === 1 ? "number" : "numbers"} checked.`) + (bad ? ` ${bad} ${bad === 1 ? "entry wasn't a full number and was" : "entries weren't full numbers and were"} skipped.` : ""), stop || miss || bad);
+};
+$("vClear").onclick = () => { vRun++; vRes = []; $("vIn").value = ""; $("vMsg").textContent = ""; $("vGo").disabled = false; vShow(); };
+$("vCopy").onclick = async e => {
+  const k = e.target.dataset.vcopy; if (!k) return;
+  const l = vRes.filter(x => x.status === k).map(x => x.phone), m = $("vMsg");
+  try { await navigator.clipboard.writeText(l.join("\n")); m.className = "msg"; m.textContent = `${l.length} copied.`; } catch { m.className = "msg err"; m.textContent = "Couldn't copy. Please try again."; }
+};
+
 /* invite rewards */
 function renderRefs(list, c){
   const goal = c.ref_goal ?? 5, reward = c.ref_reward || "1GB free", by = {};

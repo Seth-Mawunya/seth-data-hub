@@ -329,6 +329,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <div class="result" id="vcOut" aria-live="polite"></div>
       </form>
       <button type="button" class="deal" id="deal" hidden><span><b id="dealTxt"></b><small id="dealEnd"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button type="button" class="deal" id="giftDeal" data-action="gift" hidden><svg class="dic" aria-hidden="true"><use href="#i-gift"/></svg><span><b id="giftDealTxt"></b><small id="giftDealSub"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <a class="deal" id="ananseDeal" href="https://whatsapp.com/channel/0029VbCY45zLSmbkLrrszG3t" target="_blank" rel="noopener"><svg class="dic" aria-hidden="true"><use href="#i-spider"/></svg><span><b>Join Team Ananse</b><small>Free shout-outs for businesses</small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></a>
     </div>
   </section>
@@ -516,6 +517,19 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
       <a class="alt" id="verifyAlt" href="https://wa.me/233206421809?text=Hello%20Seth%2C%20please%20I%20need%20your%20help%20to%20verify%20my%20MTN%20number%20so%20I%20can%20buy%20data%20from%20you.%0A%0AMy%20number%3A%20" target="_blank" rel="noopener">Need it verified? <u>We do it free on WhatsApp</u></a>
     </section>
 
+    <section class="pane" data-pane="gift" hidden>
+      <h3 class="sh-title" id="giftTitle">Free MTN data</h3>
+      <p class="sh-sub" id="giftSub"></p>
+      <form id="giftForm" novalidate hidden>
+        <div class="earn" style="text-align:center"><small>Your code</small><b id="giftCode"></b><small id="giftEnd"></small></div>
+        <label class="fl" for="giftPhone">Your MTN number</label>
+        <input class="in" id="giftPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-describedby="giftHint" required>
+        <p class="hint" id="giftHint" aria-live="polite"></p>
+        <button class="btn btn-k btn-block" id="giftGo" type="submit">Claim free data</button>
+      </form>
+      <div class="result" id="giftOut" aria-live="polite"></div>
+    </section>
+
     <section class="pane" data-pane="agent" hidden>
       <h3 class="sh-title" id="agentTitle">Earn from data</h3>
       <p class="sh-sub">Get your own store link and keep the profit on every sale.</p>
@@ -656,7 +670,7 @@ function openPane(name, labelId){
   document.querySelectorAll(".pane").forEach(p => p.hidden = p.dataset.pane !== name);
   sheet.setAttribute("aria-labelledby", labelId);
   sh.style.transform = "";
-  if (!sheet.open) sheet.showModal();
+  if (!sheet.open){ sheet.showModal(); sheet.scrollTop = 0; } // opening focuses the close button, which scrolls the sheet while it slides up
 }
 function busy(btn, on, text){
   if (on){ if (!btn.dataset.label) btn.dataset.label = btn.innerHTML; btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${text}`; btn.setAttribute("aria-busy", "true"); }
@@ -1018,11 +1032,12 @@ function showProof(p){
 }
 
 /* deal banner and agent example, set from the owner page */
-let agProfit = 1;
+let agProfit = 1, promo; // promo: undefined while loading, null when there is none
 fetch(BRIDGE + "/config").then(r => r.json()).then(c => {
   if (c.agent_profit != null) agProfit = +c.agent_profit;
   showPartner(c.partner);
   showProof(c.proof);
+  promo = c.promo || null; showGift();
   if (c.ref_goal){ refGoal = +c.ref_goal; refReward = c.ref_reward || refReward; inviteText(); }
   const d = c.banner; if (!d || !d.text) return;
   const btn = $("deal");
@@ -1037,11 +1052,66 @@ fetch(BRIDGE + "/config").then(r => r.json()).then(c => {
     };
     const t = setInterval(tick, 30000); tick();
   }
-}).catch(() => {});
+}).catch(() => { if (promo === undefined){ promo = null; showGift("Couldn't load the gift. Check your connection and open this page again."); } });
 $("deal").onclick = () => {
   const {id, g} = parseKey($("deal").dataset.b); if (!net(id)) return;
   if (g && item(net(id), g) && canModal){ show(id); openBuy(id, g); } else show(id, true);
 };
+/* free data gift: claimed here, sent by the store through the bridge */
+const giftPhone = $("giftPhone"), giftGo = $("giftGo"), giftOut = $("giftOut");
+const giftOpen = () => !!promo && promo.live && !promo.gone;
+const giftDone = () => promo && load("sdh_gift", null)?.code === promo.code ? load("sdh_gift", null) : null;
+const giftWon = g => `<div class="res ok"><b>Your ${esc(g.gb)}GB is on its way</b>It's going to ${esc(fmt(g.phone))}. Free data can take longer than a paid order, so give it some hours.<button type="button" class="btn btn-y btn-block" data-gifttrack>Track my order</button></div>`;
+/* one id per phone or computer, so a gift is claimed once */
+function deviceId(){
+  let id = load("sdh_dev", "");
+  if (!id){ id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); store("sdh_dev", id); }
+  return id;
+}
+function showGift(problem){
+  const on = giftOpen(), won = giftDone();
+  $("giftDeal").hidden = !on || !!won || !canModal;
+  $("giftForm").hidden = !on || !!won;
+  if (promo){
+    const ends = promo.until ? new Date(promo.until).toLocaleDateString("en-GB", {day:"numeric", month:"long", timeZone:"UTC"}) : "";
+    $("giftTitle").textContent = `Free ${promo.gb}GB MTN data`;
+    $("giftDealTxt").textContent = `Free ${promo.gb}GB for the first ${promo.max} people`;
+    $("giftDealSub").textContent = "MTN numbers" + (ends ? `, ends ${ends}` : "");
+    $("giftCode").textContent = promo.code;
+    $("giftEnd").textContent = (ends ? `Ends ${ends}, or when` : "Until") + ` all ${promo.max} are gone`;
+  }
+  $("giftSub").textContent = promo === undefined ? "Loading the gift…" : problem ? problem
+    : won ? "You've claimed your gift. Merry Christmas!"
+    : on ? `For the first ${promo.max} people. One gift per person, MTN numbers only.`
+    : promo && promo.gone ? `All ${promo.max} gifts have been claimed. Thank you! Watch our WhatsApp channel for the next one.`
+    : promo ? "This gift isn't open yet. Please check back soon."
+    : "There's no gift running right now. Please check back soon.";
+  if (won) giftOut.innerHTML = giftWon(won);
+}
+bindPhone(giftPhone);
+function openGift(){
+  ev("tap", "gift");
+  giftPhone.value = giftPhone.value || (groupOf(saved()) === "mtn" ? saved() : "");
+  hint($("giftHint"), ""); giftOut.innerHTML = ""; showGift();
+  openPane("gift", "giftTitle");
+}
+$("giftForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (giftGo.getAttribute("aria-busy")) return;
+  const phone = digits(giftPhone.value);
+  if (phone.length !== 10 || phone[0] !== "0"){ giftPhone.setAttribute("aria-invalid", "true"); hint($("giftHint"), "Enter the full 10-digit number, e.g. 0241234567", "err"); giftPhone.focus(); return; }
+  hint($("giftHint"), ""); busy(giftGo, true, "Claiming…"); giftOut.innerHTML = "";
+  try {
+    const d = await post("/claim", {phone, device: deviceId()});
+    if (d.ok){ store("sdh_gift", {code: promo.code, phone, gb: d.gb}); save(phone); showGift(); return; }
+    if (d.reason === "gone"){ promo.gone = true; showGift(); return; }
+    const wa = d.reason === "verify" ? `<a class="btn btn-wa btn-block" href="${waVerify(phone)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
+    giftOut.innerHTML = `<div class="res bad"><b>${d.reason === "verify" ? "Not verified yet" : "Not claimed"}</b>${esc(d.message || "Please try again.")}${wa}</div>`;
+  } catch (err) {
+    giftOut.innerHTML = `<div class="res bad"><b>Couldn't claim right now</b>Please try again with the same number, or ask us on WhatsApp.</div>`;
+  } finally { busy(giftGo, false); }
+});
+giftOut.addEventListener("click", e => { if (!e.target.closest("[data-gifttrack]")) return; trackPhone.value = giftDone()?.phone || ""; openTrack(); });
 /* invite friends, get free data */
 let refGoal = 5, refReward = "1GB free";
 const SHARE_SITE = "https://sethdatahub.pages.dev/";
@@ -1161,6 +1231,7 @@ document.addEventListener("click", e => {
   if (a.dataset.action === "track") openTrack();
   else if (a.dataset.action === "verify") openVerify();
   else if (a.dataset.action === "invite") openInvite();
+  else if (a.dataset.action === "gift") openGift();
   else if (a.dataset.action === "agent"){ ev("tap", "agent"); agentCalc(); openPane("agent", "agentTitle"); }
   else openBuy(a.dataset.net, +a.dataset.gb);
 });
@@ -1174,7 +1245,7 @@ sh.addEventListener("touchend", e => {
   sh.style.transition = "transform .2s";
   if (d > 90){ sh.style.transform = "translateY(100%)"; setTimeout(() => sheet.close(), 180); } else sh.style.transform = "";
 });
-addEventListener("pageshow", () => [buyGo, trackGo, verifyGo].forEach(b => busy(b, false)));
+addEventListener("pageshow", () => [buyGo, trackGo, verifyGo, giftGo].forEach(b => busy(b, false)));
 $("yr").textContent = new Date().getFullYear();
 /* start-up: smart network, buy again, links like ?b=mtn-10 or ?go=track */
 (() => {
@@ -1188,6 +1259,7 @@ $("yr").textContent = new Date().getFullYear();
   else if (go === "track") openTrack();
   else if (go === "verify") openVerify();
   else if (go === "invite") openInvite();
+  else if (go === "gift") openGift();
   else if (qs.has("again")) buyAgain();
 })();
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

@@ -436,8 +436,7 @@ const V_MAX = 200, V_TXT = {no: ["Not verified", "bad"], retry: ["Couldn't check
 let vRes = [], vRun = 0;
 function vParse(t){
   const out = [];
-  t = t.replace(/(?<!\d)(?:\+?233|0)(?:[ \u00a0-]?\d){9}(?!\d)/g, m => { out.push("0" + m.replace(/\D/g, "").slice(-9)); return " "; })
-    .replace(/(?<!\d)[25]\d{8}(?!\d)/g, m => { out.push("0" + m); return " "; }); // Excel drops the first 0
+  t = t.replace(/[\u00a0\u2007\u202f\t]/g, " ").replace(/(^|\D)(0\d{9}|0\d{2}[ -]\d{3}[ -]?\d{4}|0\d{2}[ -]\d{7}|0\d{3}[ -]\d{3}[ -]\d{3}|233[ -]?0?\d{2}[ -]?\d{3}[ -]?\d{4}|[25]\d{8})(?!\d)/g, (m, a, n) => { out.push("0" + n.replace(/\D/g, "").slice(-9)); return a + " "; }); // 9 digits: Excel drops the first 0
   return {list: [...new Set(out)], bad: (t.match(/\d{6,}/g) || []).length};
 }
 function vShow(){

@@ -224,13 +224,12 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .caution.stop{background:#fff1f1;border-color:#f3a5a8}
 .caution.stop b{color:#8a1218}
 .caution.stop p{color:#5a1a1d}
-.bk-row{background:var(--cream);border-radius:16px;padding:10px 12px 2px;margin-bottom:10px}
-.bk-top{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:14px;font-weight:700}
-.bk-top button{min-height:32px;padding:0 4px;font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-.bk-row .in{height:50px;font-size:18px;letter-spacing:1px;border-radius:12px;padding:0 12px}
-.bk-row select.in{margin-top:8px;font-size:16px;letter-spacing:0;font-weight:600}
-.bk-row .hint{margin:4px 2px 6px;min-height:0}
-#bulkHint:empty{display:none}
+.bk-in{height:auto;min-height:190px;padding:12px 14px;font-size:18px;letter-spacing:.5px;line-height:1.55;resize:vertical;display:block}
+.bk-net{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;margin:12px 2px 8px}
+.bk-net b{font-size:16px;font-weight:800}
+#bulkNext:not([href]){opacity:.75}
+#bulkGo{margin-top:14px}
+#bulkHint:empty,#bulkPayHint:empty{display:none}
 .bk-tot{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin:14px 2px}
 .bk-pay{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .bk-pay>span{flex:1;min-width:0}
@@ -360,7 +359,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <h2 class="step"><span>1</span>Choose your network</h2>
         <div class="nets" id="nets" role="radiogroup" aria-label="Network"></div>
         <h2 class="step" id="step2"><span>2</span><b id="step2Txt">Choose a bundle</b></h2>
-        <button type="button" class="alt alt-top" data-action="bulk">Buying for many numbers? <u>Add them here</u></button>
+        <button type="button" class="alt alt-top" data-action="bulk">Buying for many numbers? <u>Paste your list</u></button>
         <div class="list" id="list"></div>
         <p class="foot">Tap a bundle, enter the number and pay. Prices in Ghana cedis.</p>
       </div>
@@ -494,7 +493,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <input class="in" id="buyPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-describedby="buyHint" required>
         <div class="nums" id="nums" aria-label="Recent numbers" hidden></div>
         <p class="hint" id="buyHint" aria-live="polite"></p>
-        <button type="button" class="up" data-action="bulk"><span><b>Add another number</b><small>Buy for 2 to 10 numbers in one list</small></span><span class="up-go">Add</span></button>
+        <button type="button" class="up" data-action="bulk"><span><b>Add another number</b><small>Paste a list of numbers and their GB</small></span><span class="up-go">Add</span></button>
         <div class="caution" id="buyCaution" role="alert" hidden>
           <b id="cauTitle">Number not verified</b>
           <p id="cauMsg"></p>
@@ -514,18 +513,19 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
       <h3 class="sh-title" id="bulkTitle">Buy for many numbers</h3>
       <p class="sh-sub" id="bulkSub"></p>
       <form id="bulkForm" novalidate>
-        <div id="bulkRows"></div>
-        <button class="btn btn-o btn-block" id="bulkAdd" type="button">Add another number</button>
-        <div class="bk-tot"><span id="bulkCount"></span><span id="bulkTotal"></span></div>
+        <label class="fl" for="bulkText">Your list</label>
+        <textarea class="in bk-in" id="bulkText" rows="7" autocomplete="off" spellcheck="false" placeholder="0241234567 1&#10;0271234567 2&#10;0201234567 5"></textarea>
         <p class="hint" id="bulkHint" aria-live="polite"></p>
-        <button class="btn btn-k btn-block" id="bulkGo" type="submit">Continue to payment</button>
-        <p class="fine">Secure payment by Paystack. A small fee (about 2%) is added to each payment.</p>
+        <div id="bulkSum"></div>
+        <button class="btn btn-k btn-block" id="bulkGo" type="submit">Check my list</button>
+        <p class="fine">We work out the network from the first 3 digits. If a number was moved to another network, buy for it on its own.</p>
       </form>
       <div id="bulkPay" hidden>
-        <a class="btn btn-y btn-block" id="bulkNext" href="#" target="_blank" rel="noopener" style="margin-bottom:12px"></a>
+        <a class="btn btn-y btn-block" id="bulkNext" target="_blank" rel="noopener" tabindex="0"></a>
+        <p class="hint" id="bulkPayHint" aria-live="polite"></p>
         <div id="bulkList"></div>
         <div class="bk-tot"><span>Total</span><span id="bulkPayTotal"></span></div>
-        <button class="btn btn-o btn-block" id="bulkBack" type="button">Start a new list</button>
+        <div class="how-btns"><button class="btn btn-o btn-block" id="bulkEdit" type="button">Change the list</button><button class="btn btn-o btn-block" id="bulkBack" type="button">Start a new list</button></div>
         <p class="fine">Secure payment by Paystack. A small fee (about 2%) is added to each payment.</p>
       </div>
     </section>
@@ -700,7 +700,7 @@ fetch(BRIDGE + "/packages").then(r => r.json()).then(d => {
   });
   renderNets(); show(current);
   renderAgain(); refreshSel();
-  bkRows.querySelectorAll("select").forEach(s => { s.innerHTML = bkOptions(s.value); }); if (bkRows.children.length) bkSync();
+  if (bkText.value) bkSync();
 }).catch(() => {});
 
 /* ---------- sheet ---------- */
@@ -776,7 +776,7 @@ bindPhone(buyPhone);
 buyPhone.addEventListener("input", () => { networkHint(); renderNums(); $("buyCaution").hidden = true; });
 /* MTN verification: one check shared by the home card, the checker and checkout */
 const vCache = new Map();
-async function checkNumber(phone){
+async function checkNumber(phone, remember = true){
   if (vCache.has(phone)) return vCache.get(phone);
   const d = await post("/verify", {phone});
   const r = d && d.row; if (!d || !d.ok || !r) throw new Error("verify");
@@ -786,7 +786,7 @@ async function checkNumber(phone){
   else if (/pend|review|process|submit/i.test(String(r.status || ""))) v = {kind:"wait", title:"Verification in progress", msg:"This number has been sent for verification. Please wait until it's approved before you buy. It takes about 2 weeks."};
   else v = {kind:"bad", title:"Not verified yet", msg:"Don't buy for this number yet. If you do, the data only arrives after it's verified, which takes about 2 weeks. Send it to us and we'll verify it for you."};
   vCache.set(phone, v);
-  if (v.kind !== "na") rememberCheck(phone, v.kind);
+  if (remember && v.kind !== "na") rememberCheck(phone, v.kind);
   return v;
 }
 /* remember numbers checked on this phone, so we can tell them when one becomes verified */
@@ -860,141 +860,135 @@ async function startCheckout(ack){
 $("buyForm").addEventListener("submit", e => { e.preventDefault(); startCheckout({}); });
 $("cauNo").onclick = () => { $("buyCaution").hidden = true; buyPhone.focus(); };
 
-/* buy for many numbers: one list, checked together. The store takes one number per
-   payment, so every number gets its own payment and every order stays in Seth's store earnings */
-const BK_MAX = 10, BK_KEEP = 3 * 36e5;
-const bkRows = $("bulkRows"), bkGo = $("bulkGo"), bkHint = $("bulkHint");
-let bkPay = [], bkSure = "";
-const bkOptions = key => NETS.filter(n => !n.reg).map(n => `<optgroup label="${esc(n.name)}">${n.items.map(([g, p]) => `<option value="${KEY(n.id, g)}"${KEY(n.id, g) === key ? " selected" : ""}>${esc(n.name)} ${g}GB, ${cedi(p)}</option>`).join("")}</optgroup>`).join("");
-const bkInfo = key => { const {id, g} = parseKey(key), n = net(id), it = n && item(n, g); return it ? {key, net:id, name:`${n.name} ${g}GB`, price:it[1], pid:it[2]} : null; };
-const bkRead = () => [...bkRows.children].map(el => ({el, phone:digits(el.querySelector("input").value), ...bkInfo(el.querySelector("select").value)}));
+/* buy for many numbers: paste one list, "number GB" on each line. The site works out the network,
+   takes out numbers that aren't verified and groups the rest. The store takes one number per
+   payment, so each has its own payment and every order stays in Seth's store earnings */
+const BK_MAX = 50, BK_KEEP = 3 * 36e5;
+const bkText = $("bulkText"), bkGo = $("bulkGo"), bkHint = $("bulkHint");
+let bkPay = [], bkRun = 0, bkBusy = 0, bkStop = "", bkFails = 0;
 const bkSum = a => cedi(a.reduce((s, r) => s + r.price, 0));
-function bkAdd(phone, key, focus){
-  if (bkRows.children.length >= BK_MAX) return;
-  const el = document.createElement("div"), last = bkRows.lastElementChild;
-  el.className = "bk-row";
-  el.innerHTML = `<div class="bk-top"><span></span><button type="button" data-bkdel>Remove</button></div>
-    <input class="in" type="tel" inputmode="numeric" autocomplete="off" placeholder="0241234567"><select class="in">${bkOptions(key || (last ? last.querySelector("select").value : KEY(current === "afa" ? "mtn" : current, net(current === "afa" ? "mtn" : current).items[0][0])))}</select><p class="hint" aria-live="polite"></p>`;
-  el.querySelector("input").value = phone || "";
-  bkRows.append(el); bkSync();
-  if (focus) el.querySelector("input").focus({preventScroll:false});
-}
-function bkSync(){
-  const rows = bkRead();
-  rows.forEach((r, i) => {
-    r.el.querySelector(".bk-top span").textContent = `Number ${i + 1}`;
-    r.el.querySelector("input").setAttribute("aria-label", `Phone number ${i + 1}`);
-    r.el.querySelector("select").setAttribute("aria-label", `Bundle for number ${i + 1}`);
-    r.el.querySelector("[data-bkdel]").setAttribute("aria-label", `Remove number ${i + 1}`);
-    r.el.querySelector("[data-bkdel]").hidden = rows.length < 3;
-    const have = r.phone.length === 10 && groupOf(r.phone), h = r.el.querySelector(".hint");
-    if (have && have !== GROUP[r.net]) hint(h, `That looks like ${GROUP_NAME[have]} number. This bundle only works on ${GROUP_NAME[GROUP[r.net]]} number.`, "warn");
-    else if (!h.classList.contains("err")) hint(h, "");
+const bkMany = n => `${n} ${n === 1 ? "number" : "numbers"}`;
+const BK_NUM = /(^|\D)(0\d{9}|0\d{2}[ -]\d{3}[ -]?\d{4}|0\d{2}[ -]\d{7}|0\d{3}[ -]\d{3}[ -]\d{3}|233[ -]?0?\d{2}[ -]?\d{3}[ -]?\d{4}|[25]\d{8})(?!\d)/g;
+function bkParse(text){
+  const rows = [], seen = new Set();
+  text.replace(/[\u00a0\u2007\u202f\t]/g, " ").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").split(/\r?\n/).forEach(line => {
+    const hits = [...line.matchAll(BK_NUM)];
+    const odd = t => { const m = t.match(/\d[\d -]{3,}\d/); if (m) rows.push({phone: m[0].trim().slice(0, 16), out: "Not a full 10-digit number"}); };
+    if (!hits.length) return odd(line);
+    hits.forEach((m, i) => {
+      const phone = "0" + m[2].replace(/\D/g, "").slice(-9), next = hits[i + 1];
+      let tail = line.slice(m.index + m[0].length, next ? next.index : undefined), size = tail.match(/(^|[^\d.])(\d{1,3}(?:\.\d+)?)(?![\d.]*\d)/);
+      if (size) tail = tail.replace(size[0], " ");
+      else if (!i) size = line.slice(0, m.index + m[1].length).match(/(^|\D)(\d{1,3})(?=\s*gb)/i);
+      const g = size ? +size[2] : 0, group = groupOf(phone), r = {phone};
+      rows.push(r); odd(tail);
+      if (!group) return r.out = "We don't know this network";
+      if (!g) return r.out = "Write the GB after the number";
+      const id = group === "mtn" ? "mtn" : group === "tel" ? "telecel" : /big\s*time/i.test(tail) ? "bigtime" : /i-?share/i.test(tail) || item(net("ishare"), g) ? "ishare" : "bigtime";
+      const n = net(id), it = item(n, g), key = KEY(id, g);
+      if (!it) return r.out = `We don't sell ${g}GB for ${GROUP_NAME[group].replace(/^an? /, "")}`;
+      if (seen.has(phone + key)) return r.out = "Already in the list";
+      seen.add(phone + key);
+      Object.assign(r, {key, net: id, gb: g, name: `${n.name} ${g}GB`, price: it[1], pid: it[2]});
+    });
   });
-  const ready = rows.filter(r => r.phone.length === 10);
-  $("bulkAdd").hidden = rows.length >= BK_MAX;
-  $("bulkCount").textContent = `${ready.length} ${ready.length === 1 ? "number" : "numbers"}`;
-  $("bulkTotal").textContent = bkSum(ready);
-}
-/* returns the rows when every one is complete, or shows what to fix */
-function bkValid(){
-  const rows = bkRead(), seen = new Set(); let bad = null;
-  rows.forEach(r => {
-    const h = r.el.querySelector(".hint"), inp = r.el.querySelector("input"), id = r.phone + r.key;
-    const why = r.phone.length !== 10 || r.phone[0] !== "0" ? "Enter the full 10-digit number" : seen.has(id) ? "This number and bundle are already in the list" : "";
-    seen.add(id); hint(h, why, why ? "err" : "");
-    if (why){ inp.setAttribute("aria-invalid", "true"); bad = bad || inp; }
-  });
-  if (bad){ bad.focus(); return null; }
-  bkSync();
   return rows;
 }
-bkRows.addEventListener("input", e => {
-  const row = e.target.closest(".bk-row");
-  if (e.target.matches("input")){ e.target.value = digits(e.target.value); e.target.removeAttribute("aria-invalid"); }
-  hint(row.querySelector(".hint"), ""); hint(bkHint, ""); bkSync();
-});
-/* paste a whole list into any box and each number gets its own line */
-bkRows.addEventListener("paste", e => {
-  if (!e.target.matches("input")) return;
-  const found = ((e.clipboardData || window.clipboardData).getData("text").match(/(?:\+?233|0)(?:[ \u00a0-]?\d){9}(?!\d)/g) || []).map(p => "0" + p.replace(/\D/g, "").slice(-9));
-  if (found.length < 2) return;
-  e.preventDefault();
-  const have = bkRead().filter(r => r.el !== e.target.closest(".bk-row")).map(r => r.phone);
-  const list = [...new Set(found)].filter(p => !have.includes(p)), key = e.target.closest(".bk-row").querySelector("select").value;
-  if (list.length) e.target.value = list.shift();
-  [...bkRows.querySelectorAll("input")].filter(i => !i.value).forEach(i => { if (list.length) i.value = list.shift(); });
-  while (list.length && bkRows.children.length < BK_MAX) bkAdd(list.shift(), key);
-  bkSync();
-  hint(bkHint, list.length ? `Only the first ${BK_MAX} numbers fit. Buy the rest in a second list.` : "", "warn");
-});
-bkRows.addEventListener("click", e => { const b = e.target.closest("[data-bkdel]"); if (b){ b.closest(".bk-row").remove(); bkSync(); } });
-$("bulkAdd").onclick = () => bkAdd("", "", true);
+const bkGroups = rows => NETS.map(n => ({n, rows: rows.filter(r => !r.out && r.net === n.id)})).filter(x => x.rows.length);
+/* what the site understood, while they type */
+function bkSync(){
+  const rows = bkParse(bkText.value), good = rows.filter(r => !r.out), bad = rows.filter(r => r.out);
+  $("bulkSum").innerHTML = bkGroups(rows).map(x => `<div class="bk-net"><b>${esc(x.n.name)}</b><span>${bkMany(x.rows.length)}, ${bkSum(x.rows)}</span></div>`).join("")
+    + (good.length ? `<div class="bk-tot"><span>Total</span><span>${bkSum(good)}</span></div>` : "");
+  hint(bkHint, bad.length ? `${bad[0].phone}: ${bad[0].out}.${bad.length > 1 ? ` ${bad.length - 1} more to fix.` : ""}` : "", "warn");
+}
+bkText.addEventListener("input", bkSync);
 function bkView(pay){
   $("bulkForm").hidden = pay; $("bulkPay").hidden = !pay;
-  $("bulkTitle").textContent = pay ? "Pay for each number" : "Buy for many numbers";
-  $("bulkSub").textContent = pay ? "Pay for one number, then come back here and tap the button again for the next one." : "Add up to 10 numbers in one list. Each number has its own payment, one after the other.";
+  $("bulkTitle").textContent = pay ? "Your list is ready" : "Buy for many numbers";
+  $("bulkSub").textContent = "Paste your list. On each line, put the number, a space, then the GB.";
 }
+const bkIn = () => bkPay.filter(r => !r.out), bkTodo = () => bkIn().filter(r => !r.opened && !r.note);
 function bkShow(){
-  store("sdh_bulk", {t: Date.now(), rows: bkPay});
-  $("bulkList").innerHTML = bkPay.map((r, i) => {
-    const note = r.note ? `<small class="no">${esc(r.note)}</small>` : r.opened ? "<small>Payment page opened</small>" : "";
-    const act = r.url ? `<a class="btn btn-o" data-bkpay="${i}" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Pay for ${esc(r.phone)}">${r.opened ? "Open again" : "Pay"}</a>`
-      : r.unverified ? `<a class="btn btn-wa" href="${waVerify(r.phone)}" target="_blank" rel="noopener" aria-label="Verify ${esc(r.phone)} on WhatsApp">Verify</a>`
-      : `<button type="button" class="btn btn-o" data-bkretry="${i}">${r.dup ? "Order again" : "Try again"}</button>`;
-    return `<div class="bk-pay"><span><b>${esc(fmt(r.phone))}</b><small>${esc(r.name)}, ${cedi(r.price)}</small>${note}</span>${act}</div>`;
-  }).join("");
-  /* one big button that moves on to the next number after each payment page */
-  const can = bkPay.filter(r => r.url), i = bkPay.findIndex(r => r.url && !r.opened), n = $("bulkNext");
-  n.hidden = i < 0; if (i >= 0){ n.href = bkPay[i].url; n.dataset.bkpay = i; n.textContent = `Pay ${can.filter(r => r.opened).length + 1} of ${can.length}: ${fmt(bkPay[i].phone)}, ${cedi(bkPay[i].price)}`; }
-  $("bulkPayTotal").textContent = bkSum(can);
+  store("sdh_list", {t: Date.now(), text: bkText.value, rows: bkPay});
+  const ok = bkIn(), out = bkPay.filter(r => r.out), next = bkTodo()[0], unv = out.filter(r => r.unverified), btn = $("bulkNext");
+  const row = r => {
+    const i = bkPay.indexOf(r), note = r.out || r.note;
+    const act = r.out ? "" : r.note ? `<button type="button" class="btn btn-o" data-bkretry="${i}">${r.dup ? "Order again" : "Try again"}</button>`
+      : r.opened ? `<a class="btn btn-o" data-bkpay="${i}" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Open payment again for ${esc(r.phone)}">Open again</a>` : "";
+    return `<div class="bk-pay"><span><b>${esc(/^0\d{9}$/.test(r.phone) ? fmt(r.phone) : r.phone)}</b>${r.name ? `<small>${r.gb}GB, ${cedi(r.price)}${r.opened ? ". Payment page opened" : ""}</small>` : ""}${note ? `<small class="no">${esc(note)}</small>` : ""}</span>${act}</div>`;
+  };
+  $("bulkList").innerHTML = (out.length ? `<div class="bk-net"><b>Taken out</b><span>${bkMany(out.length)}</span></div>` + out.map(row).join("")
+      + (unv.length ? `<a class="btn btn-wa btn-block" href="${esc(bkVerify(unv))}" target="_blank" rel="noopener" style="margin-bottom:14px"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify ${unv.length === 1 ? "it" : `all ${unv.length}`} on WhatsApp</a>` : "") : "")
+    + bkGroups(bkPay).map(x => `<div class="bk-net"><b>${esc(x.n.name)}</b><span>${bkMany(x.rows.length)}, ${bkSum(x.rows)}</span></div>` + x.rows.map(row).join("")).join("");
+  $("bulkPayTotal").textContent = bkSum(ok);
   bkView(true);
-  if (i < 0 && can.length) $("bulkSub").textContent = "You've opened every payment page. If you missed one, open it again below.";
+  /* one big button that moves on to the next number after each payment page */
+  btn.hidden = !next;
+  btn.removeAttribute("href"); btn.removeAttribute("data-bkpay");
+  if (next && next.url){ btn.href = next.url; btn.dataset.bkpay = bkPay.indexOf(next); btn.textContent = `Pay ${ok.filter(r => r.opened).length + 1} of ${ok.length}: ${fmt(next.phone)}, ${cedi(next.price)}`; }
+  else if (next) btn.innerHTML = bkStop ? "Try again" : `<span class="spin" aria-hidden="true"></span>Preparing payment…`;
+  btn.setAttribute("role", next && next.url ? "link" : "button");
+  $("bulkSub").textContent = !ok.length ? "None of these numbers can be bought for yet." : next ? "Each number has its own payment. Pay for one, come back here, then tap the button again." : ok.some(r => r.note) ? "Check the numbers marked in red below." : "You've opened every payment page. If you missed one, open it again below.";
+  hint($("bulkPayHint"), next && !next.url ? bkStop : "", "err");
 }
-async function bkLink(r, first){
+const bkVerify = list => list.length === 1 ? waVerify(list[0].phone) : WA_BASE + encodeURIComponent(`Hello Seth, please I need your help to verify these MTN numbers so I can buy data from you.\n\n${list.map(r => r.phone).join("\n")}\n\nPlease let me know when they're verified. Thank you.`);
+async function bkLink(r){
   r.note = ""; r.url = "";
   try {
-    const d = await post("/checkout", {package_id: r.pid, phone: r.phone, k: r.key, s: SRC, r: first ? REF : "", ...(r.dup ? {ack_dup: true} : {})});
-    if (d.ok && /^https:\/\//.test(d.pay_url || "")){ r.url = d.pay_url; r.dup = false; }
-    else if (d.caution === "verification_caution"){ r.unverified = true; r.note = "Not verified yet"; }
+    const d = await post("/checkout", {package_id: r.pid, phone: r.phone, k: r.key, s: SRC, r: bkPay.some(x => x.url) ? "" : REF, ...(r.dup ? {ack_dup: true} : {})});
+    if (d.ok && /^https:\/\//.test(d.pay_url || "")){ r.url = d.pay_url; r.dup = false; bkFails = 0; }
+    else if (d.caution === "verification_caution"){ r.unverified = true; r.out = "Not verified yet"; }
     else if (d.caution){ r.dup = true; r.note = d.message || "Already ordered recently"; }
-    else r.note = d.message || "Payment could not be started";
-  } catch { r.note = "Connection problem"; }
+    else if (/too many tries/i.test(d.message || "")) bkStop = d.message;
+    else { r.note = d.message || "Payment could not be started"; if (++bkFails > 1) bkStop = "The store is having a problem. Please try again in a moment."; }
+  } catch { bkStop = "Connection problem. Check your internet and try again."; }
+}
+/* get the next two payment pages ready, so the button never makes them wait */
+async function bkPrep(){
+  const run = bkRun; if (bkBusy === run || bkStop) return;
+  bkBusy = run;
+  for (let r; !bkStop && (r = bkTodo().slice(0, 2).find(x => !x.url)); ){ await bkLink(r); if (run !== bkRun) return; bkShow(); }
+  bkBusy = 0;
 }
 $("bulkForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (bkGo.getAttribute("aria-busy")) return;
-  const rows = bkValid(); if (!rows) return;
-  if (rows.length < 2) return hint(bkHint, "Add at least 2 numbers", "err");
-  const odd = rows.filter(r => { const g = groupOf(r.phone); return g && g !== GROUP[r.net]; }).map(r => r.phone + r.key).join();
-  if (odd && odd !== bkSure){ bkSure = odd; rows.find(r => odd.includes(r.phone + r.key)).el.scrollIntoView({block:"center"}); return hint(bkHint, "Some numbers don't match their network. Change the bundle, or tap Continue again if the number was moved to that network.", "err"); }
-  const list = rows.map(({el, ...r}) => r), label = $("bulkRows"), step = i => { bkGo.lastChild.textContent = `Preparing ${i + 1} of ${list.length}…`; };
-  hint(bkHint, ""); busy(bkGo, true, "Preparing…"); label.inert = $("bulkAdd").disabled = true;
-  try {
-    for (let i = 0; i < list.length; i++){
-      const r = list[i]; step(i);
-      if (GROUP[r.net] === "mtn"){
-        let v = null; try { v = await checkNumber(r.phone); } catch {}
-        if (v && (v.kind === "bad" || v.kind === "wait")){ r.unverified = true; r.note = v.kind === "wait" ? "Verification in progress" : "Not verified yet"; continue; }
-      }
-      await bkLink(r, i === 0);
-    }
-    bkPay = list; bkShow(); $("sheet").scrollTop = 0;
-  } finally { busy(bkGo, false); label.inert = $("bulkAdd").disabled = false; }
+  const list = bkParse(bkText.value), good = list.filter(r => !r.out);
+  if (!good.length) return list.length ? bkSync() : hint(bkHint, "Paste at least one number and its GB, like 0241234567 1", "err");
+  if (good.length > BK_MAX) return hint(bkHint, `That's ${good.length} numbers. Please do up to ${BK_MAX} at a time.`, "err");
+  const mtn = good.filter(r => GROUP[r.net] === "mtn"); let done = 0;
+  busy(bkGo, true, "Checking…"); bkText.readOnly = true;
+  const work = async q => { for (let r; (r = q.shift()); ){
+    let v = null; try { v = await checkNumber(r.phone, false); } catch {} // not checked here: the store checks it again before payment
+    if (v && (v.kind === "bad" || v.kind === "wait")){ r.unverified = true; r.out = v.kind === "wait" ? "Verification in progress" : "Not verified yet"; }
+    else if (v && v.kind === "na") r.out = "Not an MTN number";
+    bkGo.lastChild.textContent = `Checking ${++done} of ${mtn.length}…`;
+  } };
+  try { const q = mtn.slice(); await Promise.all([1, 2, 3, 4].map(() => work(q))); }
+  finally { busy(bkGo, false); bkText.readOnly = false; }
+  bkRun++; bkStop = ""; bkFails = 0; bkPay = list; bkShow(); sheet.scrollTop = 0; bkPrep();
 });
 $("bulkPay").addEventListener("click", async e => {
   const p = e.target.closest("[data-bkpay]"), t = e.target.closest("[data-bkretry]");
-  if (p) setTimeout(() => { bkPay[+p.dataset.bkpay].opened = true; bkShow(); }, 400); // after the tab has opened
-  else if (t && !t.getAttribute("aria-busy")){ busy(t, true, ""); await bkLink(bkPay[+t.dataset.bkretry], false); bkShow(); }
+  if (p) setTimeout(() => { bkPay[+p.dataset.bkpay].opened = true; bkShow(); bkPrep(); }, 400); // after the tab has opened
+  else if (e.target.closest("#bulkNext")){ e.preventDefault(); if (bkStop){ bkStop = ""; bkFails = 0; bkShow(); bkPrep(); } }
+  else if (t && !t.getAttribute("aria-busy")){ busy(t, true, ""); bkStop = ""; bkFails = 0; await bkLink(bkPay[+t.dataset.bkretry]); bkShow(); bkPrep(); }
 });
-$("bulkBack").onclick = () => { bkPay = []; store("sdh_bulk", null); bkRows.innerHTML = ""; bkAdd(); bkAdd(); bkView(false); };
+function bkReset(text){ bkRun++; bkPay = []; bkStop = ""; store("sdh_list", null); bkText.value = text; bkSync(); bkView(false); sheet.scrollTop = 0; }
+/* leave out numbers whose payment page was opened, so nobody pays twice */
+$("bulkEdit").onclick = () => bkReset(bkPay.some(r => r.opened) ? bkPay.filter(r => !r.opened).map(r => r.phone + (r.gb ? ` ${r.gb}${r.net === "bigtime" ? " BigTime" : ""}` : "")).join("\n") : bkText.value);
+$("bulkBack").onclick = () => bkReset("");
 /* from a bundle: carry over what is already typed there */
 function openBulk(from){
   ev("bulk");
-  const old = load("sdh_bulk", null);
-  if (from){ bkRows.innerHTML = ""; bkAdd(from.phone, from.key); bkAdd("", from.key); bkView(false); }
-  else if (old && old.rows && old.rows.length && Date.now() - old.t < BK_KEEP){ bkPay = old.rows; bkShow(); }
-  else { if (!bkRows.children.length){ bkAdd(saved()); bkAdd(); } bkView(false); }
+  const old = load("sdh_list", null);
+  if (from && from.phone.length === 10 && !bkText.value.includes(from.phone)){
+    const {id, g} = parseKey(from.key);
+    bkReset((bkText.value.trim() ? bkText.value.trimEnd() + "\n" : "") + `${from.phone} ${g}${id === "bigtime" ? " BigTime" : ""}\n`);
+  }
+  else if (!from && old && old.rows && old.rows.length && Date.now() - old.t < BK_KEEP){ bkPay = old.rows; bkText.value = old.text || ""; bkShow(); bkPrep(); }
+  else { bkSync(); bkView(false); }
   openPane("bulk", "bulkTitle"); sheet.scrollTop = 0;
 }
 

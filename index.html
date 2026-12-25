@@ -559,6 +559,11 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
     <section class="pane" data-pane="gift" hidden>
       <h3 class="sh-title" id="giftTitle">Free MTN data</h3>
       <p class="sh-sub" id="giftSub"></p>
+      <div id="giftWait" hidden>
+        <div class="earn" style="text-align:center"><small>Opens in</small><b id="giftClock" role="timer" style="font-variant-numeric:tabular-nums"></b><small id="giftWhen"></small></div>
+        <p class="fine" style="margin-bottom:12px">Only verified MTN numbers can claim. Check yours now so you're ready.</p>
+        <button class="btn btn-k btn-block" type="button" data-action="verify">Check my number</button>
+      </div>
       <form id="giftForm" novalidate hidden>
         <div class="earn" style="text-align:center"><small>Your code</small><b id="giftCode"></b><small id="giftEnd"></small></div>
         <label class="fl" for="giftPhone">Your MTN number</label>
@@ -1211,11 +1216,11 @@ function showProof(p){
 
 /* deal banner and agent example, set from the owner page */
 let agProfit = 1, promo; // promo: undefined while loading, null when there is none
-fetch(BRIDGE + "/config").then(r => r.json()).then(c => {
+fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => {
   if (c.agent_profit != null) agProfit = +c.agent_profit;
   showPartner(c.partner);
   showProof(c.proof);
-  promo = c.promo || null; showGift();
+  setPromo(c.promo);
   if (c.ref_goal){ refGoal = +c.ref_goal; refReward = c.ref_reward || refReward; inviteText(); }
   const d = c.banner; if (!d || !d.text) return;
   const btn = $("deal");
@@ -1237,7 +1242,27 @@ $("deal").onclick = () => {
 };
 /* free data gift: claimed here, sent by the store through the bridge */
 const giftPhone = $("giftPhone"), giftGo = $("giftGo"), giftOut = $("giftOut");
-const giftOpen = () => !!promo && promo.live && !promo.gone;
+const giftOpen = () => !!promo && promo.live && !promo.gone && !promo.soon;
+/* countdown to the opening time, on the bridge's clock so a wrong phone clock doesn't matter */
+let giftTick = 0, giftSkew = 0;
+function setPromo(p){
+  promo = p || null; clearInterval(giftTick);
+  if (promo && promo.soon){ giftSkew = promo.now - Date.now(); giftTick = setInterval(giftCount, 1000); }
+  showGift(); if (promo && promo.soon) giftCount();
+}
+function giftCount(){
+  const s = Math.max(0, Math.ceil((promo.opens - Date.now() - giftSkew) / 1000)), two = n => String(n).padStart(2, "0");
+  const h = Math.floor(s / 3600), t = `${two(h)}:${two(Math.floor(s % 3600 / 60))}:${two(s % 60)}`;
+  $("giftClock").textContent = t; $("giftDealSub").textContent = `Opens in ${t}`;
+  if (s > 0) return;
+  clearInterval(giftTick);
+  $("giftClock").textContent = $("giftDealSub").textContent = "Opening now…";
+  /* ask the bridge for the code; if it is a moment behind or the line is bad, try again */
+  const open = () => fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => { if (c.promo && c.promo.soon) throw 0; setPromo(c.promo); }).catch(() => setTimeout(open, 2000 + Math.random() * 1500));
+  open();
+}
+const giftAt = ms => { const d = new Date(ms), z = {timeZone: "Africa/Accra"}, day = x => x.toLocaleDateString("en-GB", {...z, day: "numeric", month: "long"});
+  return (day(d) === day(new Date(Date.now() + giftSkew)) ? "today" : day(d)) + " at " + d.toLocaleTimeString("en-US", {...z, hour: "numeric", minute: "2-digit"}).replace(":00", "").replace(/\s/g, "").toLowerCase(); };
 const giftDone = () => promo && load("sdh_gift", null)?.code === promo.code ? load("sdh_gift", null) : null;
 const giftWon = g => `<div class="res ok"><b>Your ${esc(g.gb)}GB is on its way</b>It's going to ${esc(fmt(g.phone))}. Free data can take longer than a paid order, so give it some hours.<button type="button" class="btn btn-y btn-block" data-gifttrack>Track my order</button></div>`;
 /* one id per phone or computer, so a gift is claimed once */
@@ -1247,20 +1272,23 @@ function deviceId(){
   return id;
 }
 function showGift(problem){
-  const on = giftOpen(), won = giftDone();
-  $("giftDeal").hidden = !on || !!won || !canModal;
+  const on = giftOpen(), won = giftDone(), soon = !!promo && promo.soon;
+  $("giftDeal").hidden = !(on || soon) || !!won || !canModal;
+  $("giftWait").hidden = !soon;
+  if (soon) $("giftWhen").textContent = "Opens " + giftAt(promo.opens);
   $("giftForm").hidden = !on || !!won;
   if (promo){
     const ends = promo.until ? new Date(promo.until).toLocaleDateString("en-GB", {day:"numeric", month:"long", timeZone:"UTC"}) : "";
     $("giftTitle").textContent = `Free ${promo.gb}GB MTN data`;
     $("giftDealTxt").textContent = `Free ${promo.gb}GB for the first ${promo.max} people`;
-    $("giftDealSub").textContent = "MTN numbers" + (ends ? `, ends ${ends}` : "");
+    if (!soon) $("giftDealSub").textContent = "MTN numbers" + (ends ? `, ends ${ends}` : "");
     $("giftCode").textContent = promo.code;
     $("giftEnd").textContent = (ends ? `Ends ${ends}, or when` : "Until") + ` all ${promo.max} are gone`;
   }
   $("giftSub").textContent = promo === undefined ? "Loading the gift…" : problem ? problem
     : won ? "You've claimed your gift. Merry Christmas!"
     : on ? `For the first ${promo.max} people. One gift per person, MTN numbers only.`
+    : soon ? `For the first ${promo.max} people. One gift per person, so be here when it opens.`
     : promo && promo.gone ? `All ${promo.max} gifts have been claimed. Thank you! Watch our WhatsApp channel for the next one.`
     : promo ? "This gift isn't open yet. Please check back soon."
     : "There's no gift running right now. Please check back soon.";

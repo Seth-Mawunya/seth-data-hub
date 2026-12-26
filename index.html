@@ -1335,16 +1335,17 @@ function showGift(problem){
   $("giftQuiz").hidden = !quiz;
   if (promo){
     const ends = promo.until ? new Date(promo.until).toLocaleDateString("en-GB", {day:"numeric", month:"long", timeZone:"UTC"}) : "";
-    $("giftTitle").textContent = `Free ${promo.gb}GB MTN data`;
-    $("giftDealTxt").textContent = `Free ${promo.gb}GB for the first ${promo.max} people`;
+    const size = promo.gb ? promo.gb + "GB" : ""; // no size: a mystery gift, shown when they win
+    $("giftTitle").textContent = size ? `Free ${size} MTN data` : "Free MTN data";
+    $("giftDealTxt").textContent = `Free ${size || "data"} for the first ${promo.max} people`;
     if (!soon) $("giftDealSub").textContent = "MTN numbers" + (ends ? `, ends ${ends}` : "");
-    $("giftSize").textContent = `${promo.gb}GB free`;
+    $("giftSize").textContent = size ? size + " free" : "Mystery data";
     $("giftEnd").textContent = (ends ? `Ends ${ends}, or when` : "Until") + ` all ${promo.max} are gone`;
   }
   $("giftSub").textContent = promo === undefined ? "Loading the gift…" : problem ? problem
     : won ? "You've claimed your gift. Enjoy your data!"
-    : quiz ? `Surprise! Answer ${quiz.of} quick questions to get your ${promo.gb}GB. The first ${promo.max} people to finish win.`
-    : on ? `For the first ${promo.max} people. One gift per person, MTN numbers only.`
+    : quiz ? `Exam time! Answer ${quiz.of} quick questions to win your free data. Only the first ${promo.max} to finish win.`
+    : on ? `For the first ${promo.max} people. One gift per person, MTN numbers only.${promo.gb ? "" : " You'll see how much when you win."}`
     : soon ? `For the first ${promo.max} people. One gift per person, so be here when it opens.`
     : promo && promo.gone ? `All ${promo.max} gifts have been claimed. Thank you! Watch our WhatsApp channel for the next one.`
     : promo ? "This gift isn't open yet. Please check back soon."

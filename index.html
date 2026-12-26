@@ -221,6 +221,12 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 .sh-price{font-size:15px;color:var(--muted);margin-top:2px}
 .sh-price b{color:var(--ink);font-size:17px}
 .sh-sub{color:var(--muted);font-size:14.5px;margin:2px 0 14px}
+.gq{padding:16px 14px}
+.gq b{font-size:21px;letter-spacing:-.3px;line-height:1.3;text-align:center;text-wrap:balance;margin-top:2px;outline:none}
+.gq b.sum{font-size:38px;letter-spacing:-1px;line-height:1.15}
+.gq-a{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gq-a .btn{white-space:normal;padding:8px 10px;line-height:1.2;font-size:17px}
+.gq-a .btn:disabled{opacity:.5}
 .fl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin:18px 0 8px}
 .in{width:100%;height:58px;border:2px solid var(--line);border-radius:16px;padding:0 16px;font:inherit;font-size:22px;font-weight:700;letter-spacing:2px;background:#fffdf5;outline:none;transition:border-color .15s,box-shadow .15s}
 .in::placeholder{color:#cbbf9c;font-weight:600}
@@ -585,6 +591,12 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <p class="hint" id="giftHint" aria-live="polite"></p>
         <button class="btn btn-k btn-block" id="giftGo" type="submit">Claim free data</button>
       </form>
+      <div id="giftQuiz" hidden>
+        <div class="earn gq"><small id="gqN"></small><b id="gqQ" tabindex="-1"></b></div>
+        <div class="inv-bar" aria-hidden="true"><i id="gqBar"></i></div>
+        <p class="hint" id="gqHint" aria-live="polite"></p>
+        <div class="gq-a" id="gqA"></div>
+      </div>
       <div class="result" id="giftOut" aria-live="polite"></div>
     </section>
 
@@ -1312,12 +1324,15 @@ function deviceId(){
   if (!id){ id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); store("sdh_dev", id); }
   return id;
 }
+let quiz = null; // the question on screen, when the gift has a quiz
 function showGift(problem){
   const on = giftOpen(), won = giftDone(), soon = !!promo && promo.soon;
   $("giftDeal").hidden = !(on || soon) || !!won || !canModal;
   $("giftWait").hidden = !soon;
   if (soon) $("giftWhen").textContent = "Opens " + giftAt(promo.opens);
-  $("giftForm").hidden = !on || !!won;
+  if (!on || won) quiz = null;
+  $("giftForm").hidden = !on || !!won || !!quiz;
+  $("giftQuiz").hidden = !quiz;
   if (promo){
     const ends = promo.until ? new Date(promo.until).toLocaleDateString("en-GB", {day:"numeric", month:"long", timeZone:"UTC"}) : "";
     $("giftTitle").textContent = `Free ${promo.gb}GB MTN data`;
@@ -1328,6 +1343,7 @@ function showGift(problem){
   }
   $("giftSub").textContent = promo === undefined ? "Loading the gift…" : problem ? problem
     : won ? "You've claimed your gift. Enjoy your data!"
+    : quiz ? `Surprise! Answer ${quiz.of} quick questions to get your ${promo.gb}GB. The first ${promo.max} people to finish win.`
     : on ? `For the first ${promo.max} people. One gift per person, MTN numbers only.`
     : soon ? `For the first ${promo.max} people. One gift per person, so be here when it opens.`
     : promo && promo.gone ? `All ${promo.max} gifts have been claimed. Thank you! Watch our WhatsApp channel for the next one.`
@@ -1339,7 +1355,7 @@ bindPhone(giftPhone);
 function openGift(){
   ev("tap", "gift");
   giftPhone.value = giftPhone.value || (groupOf(saved()) === "mtn" ? saved() : "");
-  hint($("giftHint"), ""); giftOut.innerHTML = ""; showGift();
+  hint($("giftHint"), ""); giftOut.innerHTML = ""; quiz = null; showGift();
   openPane("gift", "giftTitle");
 }
 $("giftForm").addEventListener("submit", async e => {
@@ -1347,16 +1363,51 @@ $("giftForm").addEventListener("submit", async e => {
   if (giftGo.getAttribute("aria-busy")) return;
   const phone = digits(giftPhone.value);
   if (phone.length !== 10 || phone[0] !== "0"){ giftPhone.setAttribute("aria-invalid", "true"); hint($("giftHint"), "Enter the full 10-digit number, e.g. 0241234567", "err"); giftPhone.focus(); return; }
-  hint($("giftHint"), ""); busy(giftGo, true, "Claiming…"); giftOut.innerHTML = "";
+  hint($("giftHint"), ""); busy(giftGo, true, "Checking…"); giftOut.innerHTML = "";
   try {
-    const d = await post("/claim", {phone, device: deviceId()});
-    if (d.ok){ store("sdh_gift", {code: promo.code, phone, gb: d.gb}); save(phone); showGift(); return; }
-    if (d.reason === "gone"){ promo.gone = true; showGift(); return; }
-    const wa = d.reason === "verify" ? `<a class="btn btn-wa btn-block" href="${waVerify(phone)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
-    giftOut.innerHTML = `<div class="res bad"><b>${d.reason === "verify" ? "Not verified yet" : "Not claimed"}</b>${esc(d.message || "Please try again.")}${wa}</div>`;
+    const d = await post("/quiz", {phone, device: deviceId()});
+    if (d.pass) await giftClaim(phone); else if (d.ok) showQuiz(d, phone); else giftNo(d, phone);
+  } catch (err) { giftLost(); } finally { busy(giftGo, false); }
+});
+function giftNo(d, phone){
+  quiz = null;
+  if (d.reason === "gone") promo.gone = true;
+  showGift(); if (promo.gone) return;
+  const wa = d.reason === "verify" ? `<a class="btn btn-wa btn-block" href="${waVerify(phone)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>` : "";
+  giftOut.innerHTML = `<div class="res bad"><b>${d.reason === "verify" ? "Not verified yet" : "Not claimed"}</b>${esc(d.message || "Please try again.")}${wa}</div>`;
+}
+function giftLost(){
+  quiz = null; showGift();
+  giftOut.innerHTML = `<div class="res bad"><b>Couldn't claim right now</b>Please try again with the same number, or ask us on WhatsApp.</div>`;
+}
+async function giftClaim(phone){
+  const d = await post("/claim", {phone, device: deviceId()});
+  if (!d.ok) return giftNo(d, phone);
+  store("sdh_gift", {code: promo.code, phone, gb: d.gb}); save(phone); showGift();
+}
+/* the gift quiz: the bridge asks and marks, the page only shows it */
+function showQuiz(d, phone){
+  quiz = {...d, phone}; showGift(); giftOut.innerHTML = "";
+  $("gqN").textContent = `Question ${d.n} of ${d.of}`;
+  $("gqQ").textContent = d.q; $("gqQ").classList.toggle("sum", d.q.length < 14);
+  $("gqBar").style.width = (d.n - 1) / d.of * 100 + "%";
+  hint($("gqHint"), d.wrong ? "Not quite! Back to the start with new questions." : d.n > 1 ? "Correct! Keep going." : "One wrong answer takes you back to the start.", d.wrong ? "err" : "");
+  $("gqA").innerHTML = d.a.map((x, i) => `<button type="button" class="btn btn-o" data-pick="${i}">${esc(x)}</button>`).join("");
+  $("gqQ").focus({preventScroll: true});
+}
+$("gqA").addEventListener("click", async e => {
+  const b = e.target.closest("[data-pick]"); if (!b || b.disabled || !quiz) return;
+  const {id, phone, of} = quiz, all = [...$("gqA").children];
+  all.forEach(x => x.disabled = x !== b); busy(b, true, "Checking…");
+  try {
+    const d = await post("/quiz", {phone, device: deviceId(), id, pick: +b.dataset.pick});
+    if (!quiz || quiz.id !== id) return; // they closed the gift and came back
+    if (d.pass){ $("gqBar").style.width = "100%"; $("gqN").textContent = `All ${of} correct!`; hint($("gqHint"), "Well done! Claiming your gift…"); await giftClaim(phone); }
+    else if (d.ok) showQuiz(d, phone); else giftNo(d, phone);
   } catch (err) {
-    giftOut.innerHTML = `<div class="res bad"><b>Couldn't claim right now</b>Please try again with the same number, or ask us on WhatsApp.</div>`;
-  } finally { busy(giftGo, false); }
+    /* a bad line shouldn't cost them their place: the same question can be answered again */
+    if (quiz && quiz.id === id){ all.forEach(x => x.disabled = false); busy(b, false); hint($("gqHint"), "Your internet dropped. Tap your answer again.", "err"); }
+  }
 });
 giftOut.addEventListener("click", e => { if (!e.target.closest("[data-gifttrack]")) return; trackPhone.value = giftDone()?.phone || ""; openTrack(); });
 /* surprise your people: a boss, shop or family head asks for a code. It only writes the WhatsApp message */

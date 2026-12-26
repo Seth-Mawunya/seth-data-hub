@@ -1298,7 +1298,7 @@ function giftCount(){
   if (s > 0) return;
   clearInterval(giftTick);
   $("giftClock").textContent = $("giftDealSub").textContent = "Opening now…";
-  /* ask the bridge for the code; if it is a moment behind or the line is bad, try again */
+  /* ask the bridge if it's open; if it is a moment behind or the line is bad, try again */
   const open = () => fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => { if (c.promo && c.promo.soon) throw 0; setPromo(c.promo); }).catch(() => setTimeout(open, 2000 + Math.random() * 1500));
   open();
 }
@@ -1327,7 +1327,7 @@ function showGift(problem){
     $("giftEnd").textContent = (ends ? `Ends ${ends}, or when` : "Until") + ` all ${promo.max} are gone`;
   }
   $("giftSub").textContent = promo === undefined ? "Loading the gift…" : problem ? problem
-    : won ? "You've claimed your gift. Merry Christmas!"
+    : won ? "You've claimed your gift. Enjoy your data!"
     : on ? `For the first ${promo.max} people. One gift per person, MTN numbers only.`
     : soon ? `For the first ${promo.max} people. One gift per person, so be here when it opens.`
     : promo && promo.gone ? `All ${promo.max} gifts have been claimed. Thank you! Watch our WhatsApp channel for the next one.`

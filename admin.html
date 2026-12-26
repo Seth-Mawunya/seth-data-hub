@@ -416,12 +416,14 @@ $("pOff").onclick = async () => {
 let gWon = [], gGb = 2;
 const hideNo = p => `${p.slice(0, 3)} *** **${p.slice(-2)}`;
 function renderGifts(list, promo){
-  const gb = gGb = (promo && promo.gb) || 2; gWon = list.filter(x => x.state === "ok");
+  const gbOf = x => (/(\d+)GB/.exec(x.code) || [])[1] || (promo && promo.gb) || 1, won = list.filter(x => x.state === "ok");
+  /* the copied list is the newest gift only, so two gifts never mix */
+  gWon = won.filter(x => x.code === won[0].code); gGb = won.length ? gbOf(won[0]) : 1;
   $("gBtns").hidden = !gWon.length;
-  $("gList").innerHTML = list.length ? (promo ? `<p class="empty"><b>${gWon.filter(x => x.code === promo.code).length} of ${promo.max}</b> gifts claimed</p>` : "") + list.map(x => {
+  $("gList").innerHTML = list.length ? (promo ? `<p class="empty"><b>${won.filter(x => x.code === promo.code).length} of ${promo.max}</b> gifts claimed</p>` : "") + list.map(x => {
     const ok = x.state === "ok";
-    const wa = "https://wa.me/233" + x.phone.slice(1) + "?text=" + encodeURIComponent(`Hello! Congratulations on your free ${gb}GB from Seth Data Hub. Has the data landed? If you're happy, please send me your first name, your area and a few words about it. Can I share them in my adverts? It's fine to say no.`);
-    return `<div class="ref"><div class="top"><b>${esc(x.phone)}</b><span>${ok ? "Claimed" : "Not confirmed"}</span></div>
+    const wa = "https://wa.me/233" + x.phone.slice(1) + "?text=" + encodeURIComponent(`Hello! Congratulations on your free ${gbOf(x)}GB from Seth Data Hub. Has the data landed? If you're happy, please send me your first name, your area and a few words about it. Can I share them in my adverts? It's fine to say no.`);
+    return `<div class="ref"><div class="top"><b>${esc(x.phone)}</b><span>${ok ? `${gbOf(x)}GB claimed` : "Not confirmed"}</span></div>
       <small>${esc(new Date(x.created).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}))}${ok ? "" : ". The store didn't answer, so check Store promos on your portal."}</small>
       ${ok ? `<div class="acts"><a class="btn btn-o" href="${wa}" target="_blank" rel="noopener">Ask for a review</a></div>` : ""}</div>`;
   }).join("") : `<p class="empty">Nobody has claimed yet.</p>`;

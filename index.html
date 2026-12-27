@@ -556,11 +556,11 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
           <button type="button" class="cau-any" id="orAny">Order anyway and wait about 2 weeks</button>
         </div>
         <button class="btn btn-k btn-block" id="orGo" type="submit">Place my order</button>
-        <p class="fine">Next, you'll see the MoMo number to pay.</p>
+        <p class="fine">Next, you'll see where to send the money.</p>
       </form>
       <div id="orderPay" hidden>
         <div class="or-pay"><span><small>Amount to send</small><b id="opAmt"></b></span></div>
-        <div class="or-pay"><span><small>MoMo number</small><b id="opNum"></b><small id="opName"></small></span><button type="button" class="btn btn-o" id="opCopy">Copy</button></div>
+        <div id="opNums"></div>
         <div class="or-pay"><span><small>Reference</small><b id="opCode"></b></span></div>
         <p class="fine" style="margin:14px 0">Check that the name matches before you approve. We buy your data after we see your money.</p>
         <a class="btn btn-wa btn-block" id="opWa" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>I've paid. Tell Seth</a>
@@ -997,8 +997,9 @@ function orderPaid(o){
   orShown = o;
   $("orderTitle").textContent = `Order ${o.code} received`;
   $("orSub").textContent = `MTN ${o.gb}GB to ${fmt(o.phone)}. Now send the money by MoMo.`;
-  $("opAmt").textContent = cedi(o.price); $("opNum").textContent = fmt(o.momo); $("opName").textContent = o.momo_name; $("opCode").textContent = o.code;
-  $("opCopy").textContent = "Copy";
+  $("opAmt").textContent = cedi(o.price); $("opCode").textContent = o.code;
+  $("opNums").innerHTML = (o.momo.length > 1 ? '<p class="fine" style="margin:12px 0 0">Send to one of these numbers, not both.</p>' : "")
+    + o.momo.map(p => `<div class="or-pay"><span><small>${{mtn: "MTN MoMo", tel: "Telecel Cash", at: "AT Money"}[groupOf(p)] || "MoMo number"}</small><b>${esc(fmt(p))}</b><small>${esc(o.momo_name)}</small></span><button type="button" class="btn btn-o" data-opcopy="${esc(p)}" aria-label="Copy ${esc(p)}">Copy</button></div>`).join("");
   $("opWa").href = WA_BASE + encodeURIComponent(`Hello Seth, I have sent ${cedi(o.price)} for order ${o.code}.\n\nName: ${o.name}\nBundle: MTN ${o.gb}GB\nNumber: ${o.phone}`);
   $("orderForm").hidden = true; $("orderPay").hidden = false;
 }
@@ -1025,16 +1026,18 @@ async function placeOrder(anyway){
   try {
     const d = await post("/order", {name, phone, gb: +orGb.value, device: deviceId(), ver: v ? v.kind : "", s: SRC});
     if (!d.ok) return hint(orHint, d.message || "Your order wasn't placed. Please try again.", "err");
-    const o = {...d, name, t: Date.now()}; store("sdh_order", o); orLastShow(); orderPaid(o); sheet.scrollTop = 0; $("opCopy").focus({preventScroll: true});
+    const o = {...d, name, t: Date.now()}; store("sdh_order", o); orLastShow(); orderPaid(o); sheet.scrollTop = 0; $("opNums").querySelector("button").focus({preventScroll: true});
   } catch { hint(orHint, "Connection problem. Check your data and try again.", "err"); }
   finally { busy(orGo, false); }
 }
 $("orderForm").addEventListener("submit", e => { e.preventDefault(); if (!orGo.getAttribute("aria-busy")) placeOrder(false); });
 $("orAny").onclick = () => placeOrder(true);
 $("opNew").onclick = () => { const g = orShown.gb; orPhone.value = ""; openOrder(g); orPhone.value = ""; };
-$("opCopy").onclick = async () => {
-  try { await navigator.clipboard.writeText(orShown.momo); $("opCopy").textContent = "Copied"; }
-  catch { $("opCopy").textContent = "Hold the number to copy"; }
+$("opNums").onclick = async e => {
+  const b = e.target.closest("[data-opcopy]"); if (!b) return;
+  $("opNums").querySelectorAll("button").forEach(x => x.textContent = "Copy");
+  try { await navigator.clipboard.writeText(b.dataset.opcopy); b.textContent = "Copied"; }
+  catch { b.textContent = "Hold to copy"; }
 };
 
 /* buy for many numbers: paste one list, "number GB" on each line. The site works out the network,

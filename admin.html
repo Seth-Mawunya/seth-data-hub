@@ -126,8 +126,8 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
       <p class="sub" id="oState"></p>
       <div id="oList"></div>
       <div class="msg" id="oMsg" role="status"></div>
-      <label for="oMomo">MoMo number that receives the money</label><input class="in" id="oMomo" type="tel" inputmode="numeric" maxlength="10" placeholder="0241234567">
-      <label for="oName">Name on that MoMo</label><input class="in" id="oName" maxlength="40">
+      <label for="oMomo">MoMo numbers that receive the money (up to 2)</label><input class="in" id="oMomo" type="text" maxlength="30" placeholder="0241234567, 0201234567">
+      <label for="oName">Name on the MoMo</label><input class="in" id="oName" maxlength="40">
       <label for="oPrices">MTN prices: GB, a space, then the price</label><textarea class="cap" id="oPrices" style="margin-top:0" rows="6" inputmode="decimal"></textarea>
       <div class="btns"><button class="btn btn-o" type="button" id="oOff">Turn off</button><button class="btn btn-k" type="button" id="oSave">Turn on</button></div>
       <p class="sub" style="margin:6px 0 0">While this is on, customers can't pay for MTN on the site. Turn it off when MTN is back in your store.</p>
@@ -433,7 +433,7 @@ function orderForm(m){
   const on = !!(m && m.on);
   $("oState").textContent = on ? "On. Customers order here and send the money to your MoMo. Check that the money has come before you buy." : "Off. Customers pay for MTN on the store as usual.";
   $("oSave").textContent = on ? "Save" : "Turn on"; $("oOff").hidden = !on;
-  if (m && !oFilled){ oFilled = true; $("oMomo").value = m.momo || ""; $("oName").value = m.name || ""; $("oPrices").value = (m.prices || []).map(([g, p]) => `${g} ${p.toFixed(2)}`).join("\n"); }
+  if (m && !oFilled){ oFilled = true; $("oMomo").value = [].concat(m.momo || []).join(", "); $("oName").value = m.name || ""; $("oPrices").value = (m.prices || []).map(([g, p]) => `${g} ${p.toFixed(2)}`).join("\n"); }
 }
 function renderOrders(list){
   const open = list.filter(x => x.state === "new").length;

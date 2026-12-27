@@ -247,8 +247,6 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 #bulkNext:not([href]){opacity:.75}
 #bulkGo{margin-top:14px}
 #bulkHint:empty,#bulkPayHint:empty{display:none}
-.or-note{margin:0 0 12px}
-.or-note button{font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:block;margin-top:8px;color:inherit;text-align:left}
 .in.txt{font-size:18px;letter-spacing:0}
 .or-pay{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--cream);border-radius:16px;padding:12px 14px;margin-top:8px}
 .or-pay small{display:block;font-size:13px;color:var(--muted)}
@@ -388,7 +386,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <div class="nets" id="nets" role="radiogroup" aria-label="Network"></div>
         <h2 class="step" id="step2"><span>2</span><b id="step2Txt">Choose a bundle</b></h2>
         <button type="button" class="alt alt-top" data-action="bulk">Buying for many numbers? <u>Paste your list</u></button>
-        <div class="caution or-note" id="orNote" hidden><b>Our MTN limit for this month is finished</b><p style="margin:0">You can't pay for MTN on this site for now. Tap a bundle, fill in your order and send the money to us by MoMo. We'll then buy your data for you.</p><button type="button" id="orLast" hidden></button></div>
+        <button type="button" class="alt alt-top" id="orLast" hidden></button>
         <div class="list" id="list"></div>
         <p class="foot" id="footTxt">Tap a bundle, enter the number and pay. Prices in Ghana cedis.</p>
       </div>
@@ -773,7 +771,7 @@ function show(id, user){
   [...nets.children].forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
   $("step2Txt").textContent = n.reg ? "Start registration" : `Choose ${/^(A|MTN)/.test(n.name) ? "an" : "a"} ${n.name} bundle`;
   const by = id === "mtn" && !!mtnBy;
-  $("orNote").hidden = !by;
+  orLastShow();
   $("footTxt").textContent = by ? "Tap a bundle to fill in your order. Prices in Ghana cedis." : "Tap a bundle, enter the number and pay. Prices in Ghana cedis.";
   list.innerHTML = n.items.map(([g, p]) => {
     const size = n.reg ? "AFA" : `${g}<small>GB</small>`;
@@ -971,15 +969,15 @@ const mtnItems = () => mtnBy.prices.map(([g, p]) => [g, p, 0]);
 function setMtn(m){
   if (!m) return;
   mtnBy = m; net("mtn").items = mtnItems();
-  renderNets(); show(current); renderAgain(); orLastShow();
+  renderNets(); show(current); renderAgain();
   $("introTxt").textContent = "Our MTN limit for this month is finished, so MTN is by order for now. Fill in your order, send the money by MoMo and we'll buy it for you.";
   $("faqTime").textContent = "MTN is by order for now, so it takes longer than usual. We buy your data after we see your money. If you have any questions about your order, message us on WhatsApp.";
   if (sheet.open && sel && sel.net === "mtn" && !document.querySelector('[data-pane="buy"]').hidden) openOrder(sel.g);
 }
 function orLastShow(){
-  const o = load("sdh_order", null), on = !!(o && o.code && Date.now() - o.t < 864e5);
+  const o = current === "mtn" && mtnBy ? load("sdh_order", null) : null, on = !!(o && o.code && Date.now() - o.t < 864e5);
   $("orLast").hidden = !on;
-  if (on) $("orLast").textContent = `Your order ${o.code}: see how to pay ${cedi(o.price)}`;
+  if (on) $("orLast").innerHTML = `<u>Your order ${esc(o.code)}: see how to pay ${cedi(o.price)}</u>`;
 }
 $("orLast").onclick = () => { const o = load("sdh_order", null); if (o && canModal){ orderPaid(o); openPane("order", "orderTitle"); } };
 function openOrder(g){

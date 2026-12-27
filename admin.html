@@ -122,6 +122,18 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
     </section>
 
     <section class="card">
+      <h2>MTN orders</h2>
+      <p class="sub" id="oState"></p>
+      <div id="oList"></div>
+      <div class="msg" id="oMsg" role="status"></div>
+      <label for="oMomo">MoMo number that receives the money</label><input class="in" id="oMomo" type="tel" inputmode="numeric" maxlength="10" placeholder="0241234567">
+      <label for="oName">Name on that MoMo</label><input class="in" id="oName" maxlength="40">
+      <label for="oPrices">MTN prices: GB, a space, then the price</label><textarea class="cap" id="oPrices" style="margin-top:0" rows="6" inputmode="decimal"></textarea>
+      <div class="btns"><button class="btn btn-o" type="button" id="oOff">Turn off</button><button class="btn btn-k" type="button" id="oSave">Turn on</button></div>
+      <p class="sub" style="margin:6px 0 0">While this is on, customers can't pay for MTN on the site. Turn it off when MTN is back in your store.</p>
+    </section>
+
+    <section class="card">
       <h2>Check many numbers</h2>
       <p class="sub">Paste MTN numbers to see which ones are verified. Up to 200 at a time.</p>
       <label for="vIn">Numbers</label>
@@ -289,6 +301,7 @@ async function loadStats(){
   if (document.activeElement !== $("rG")) $("rG").value = rc.ref_goal ?? 5;
   if (document.activeElement !== $("rR") && !$("rR").value) $("rR").value = rc.ref_reward || "1GB free";
   renderGifts(d.claims || [], rc.promo);
+  renderOrders(d.orders || []); orderForm(rc.mtn);
   const by = (field, types) => { const m = {}; d.rows.forEach(r => { if (!types.includes(r.type)) return; const k = r[field]; m[k] ||= {tap: 0, pay: 0, view: 0}; m[k][r.type] += r.n; }); return m; };
   const b = by("key", ["tap", "pay"]);
   rows($("top"), Object.entries(b).filter(([k]) => /^(afa|[a-z]+-[\d.]+)$/.test(k)).map(([k, v]) => ({name: label(k), a: v.tap, b: v.pay, s: v.pay * 1000 + v.tap})).sort((x, y) => y.s - x.s).slice(0, 8), ["Taps", "To pay"]);
@@ -412,6 +425,48 @@ $("pOff").onclick = async () => {
     $("pMsg").className = "msg"; $("pMsg").textContent = "Partner card removed.";
   } catch (e) { $("pMsg").className = "msg err"; $("pMsg").textContent = e.message; }
 };
+/* MTN orders placed on the site while the store's MTN limit is finished */
+let oFilled = false;
+const oSay = (t, err) => { $("oMsg").className = "msg" + (err ? " err" : ""); $("oMsg").textContent = t; };
+const oWhen = t => new Date(t).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+function orderForm(m){
+  const on = !!(m && m.on);
+  $("oState").textContent = on ? "On. Customers order here and send the money to your MoMo. Check that the money has come before you buy." : "Off. Customers pay for MTN on the store as usual.";
+  $("oSave").textContent = on ? "Save" : "Turn on"; $("oOff").hidden = !on;
+  if (m && !oFilled){ oFilled = true; $("oMomo").value = m.momo || ""; $("oName").value = m.name || ""; $("oPrices").value = (m.prices || []).map(([g, p]) => `${g} ${p.toFixed(2)}`).join("\n"); }
+}
+function renderOrders(list){
+  const open = list.filter(x => x.state === "new").length;
+  $("oList").innerHTML = list.length ? `<p class="empty"><b>${open}</b> waiting</p>` + list.map(x => {
+    const code = "M" + (100 + x.id), fresh = x.state === "new";
+    const wa = "https://wa.me/233" + x.phone.slice(1) + "?text=" + encodeURIComponent(`Hello ${x.name}, your MTN ${x.gb}GB (order ${code}) has been bought. Thank you for buying from Seth Data Hub.`);
+    return `<div class="ref${fresh ? " due" : ""}"><div class="top"><b>${esc(x.name)}</b><span>${code} · ${fresh ? "waiting" : x.state === "done" ? "bought" : "cancelled"}</span></div>
+      <div class="top"><b>${esc(x.phone)}</b><span>${x.gb}GB · GH¢${x.price.toFixed(2)}</span></div>
+      <small>${esc(oWhen(x.created))}${x.ver === "bad" || x.ver === "wait" ? ". <b>This number isn't verified yet</b>" : ""}</small>
+      <div class="acts">${fresh ? `<button class="btn btn-o" type="button" data-ocopy="${esc(x.phone)}" aria-label="Copy ${esc(x.phone)}">Copy</button><button class="btn btn-o" type="button" data-oset="cancel" data-id="${x.id}">Cancel</button><button class="btn btn-k" type="button" data-oset="done" data-id="${x.id}">Bought</button>`
+        : `<button class="btn btn-o" type="button" data-oset="new" data-id="${x.id}">Undo</button>${x.state === "done" ? `<a class="btn btn-o" href="${wa}" target="_blank" rel="noopener">Tell them</a>` : ""}`}</div></div>`;
+  }).join("") : `<p class="empty">No MTN orders yet.</p>`;
+}
+$("oList").onclick = async e => {
+  const c = e.target.closest("[data-ocopy]"), b = e.target.closest("[data-oset]");
+  if (c){ try { await navigator.clipboard.writeText(c.dataset.ocopy); oSay(`${c.dataset.ocopy} copied.`); } catch { oSay("Couldn't copy. Press and hold the number.", true); } return; }
+  if (!b) return;
+  b.disabled = true;
+  try { renderOrders((await api("/admin/order", {id: +b.dataset.id, state: b.dataset.oset})).orders); oSay(""); } catch (err) { b.disabled = false; oSay(err.message, true); }
+};
+async function saveMtn(on){
+  const lines = $("oPrices").value.split(/\n/).map(l => l.trim()).filter(Boolean), prices = lines.map(l => (l.replace(/gb|gh¢|ghs/gi, " ").match(/\d+(?:\.\d+)?/g) || []).map(Number));
+  const wrong = prices.findIndex(p => p.length !== 2);
+  if (on && wrong >= 0) return oSay(`Fix this price line: "${lines[wrong]}". Write it like 1 5.00`, true);
+  try {
+    const d = await api("/admin/config", {mtn: {on, momo: $("oMomo").value, name: $("oName").value, prices: prices.filter(p => p.length === 2)}});
+    orderForm(d.config.mtn); oSay(on ? "Saved. The site shows it within a minute." : "MTN orders are off. The site changes within a minute.");
+  } catch (e) { oSay(e.message, true); }
+}
+$("oSave").onclick = () => saveMtn(true);
+$("oOff").onclick = () => saveMtn(false);
+/* new orders show by themselves while the page is open */
+setInterval(() => { if (KEY && !document.hidden && !$("app").hidden) api("/admin/orders").then(d => renderOrders(d.orders)).catch(() => {}); }, 60000);
 /* gift winners */
 let gWon = [], gGb = 2;
 const hideNo = p => `${p.slice(0, 3)} *** **${p.slice(-2)}`;

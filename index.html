@@ -247,6 +247,13 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 #bulkNext:not([href]){opacity:.75}
 #bulkGo{margin-top:14px}
 #bulkHint:empty,#bulkPayHint:empty{display:none}
+.or-note{margin:0 0 12px}
+.or-note button{font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:block;margin-top:8px;color:inherit;text-align:left}
+.in.txt{font-size:18px;letter-spacing:0}
+.or-pay{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--cream);border-radius:16px;padding:12px 14px;margin-top:8px}
+.or-pay small{display:block;font-size:13px;color:var(--muted)}
+.or-pay b{display:block;font-size:21px;font-weight:800;line-height:1.25}
+.or-pay .btn{min-height:44px;padding:0 16px;font-size:14px}
 .bk-tot{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin:14px 2px}
 .bk-pay{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .bk-pay>span{flex:1;min-width:0}
@@ -348,7 +355,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
   <section class="intro">
     <div class="wrap">
       <h1>Buy data in seconds.</h1>
-      <p>MTN, AT and Telecel from GH¢5. Pay with MoMo and get it in minutes, day or night.</p>
+      <p id="introTxt">MTN, AT and Telecel from GH¢5. Pay with MoMo and get it in minutes, day or night.</p>
       <form class="vcard" id="vcard" novalidate aria-labelledby="vcTitle">
         <div class="vc-head">
           <span class="vc-ic" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
@@ -381,8 +388,9 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <div class="nets" id="nets" role="radiogroup" aria-label="Network"></div>
         <h2 class="step" id="step2"><span>2</span><b id="step2Txt">Choose a bundle</b></h2>
         <button type="button" class="alt alt-top" data-action="bulk">Buying for many numbers? <u>Paste your list</u></button>
+        <div class="caution or-note" id="orNote" hidden><b>Our MTN limit for this month is finished</b><p style="margin:0">You can't pay for MTN on this site for now. Tap a bundle, fill in your order and send the money to us by MoMo. We'll then buy your data for you.</p><button type="button" id="orLast" hidden></button></div>
         <div class="list" id="list"></div>
-        <p class="foot">Tap a bundle, enter the number and pay. Prices in Ghana cedis.</p>
+        <p class="foot" id="footTxt">Tap a bundle, enter the number and pay. Prices in Ghana cedis.</p>
       </div>
     </div>
   </section>
@@ -482,7 +490,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
   <section class="block" aria-labelledby="faq-title">
     <div class="wrap">
       <h2 class="h" id="faq-title">Questions</h2>
-      <details><summary>How long does delivery take?</summary><p>Most orders arrive in 2 to 30 minutes. When a network is busy it can take up to an hour. Use Track order to check, or message us on WhatsApp.</p></details>
+      <details><summary>How long does delivery take?</summary><p id="faqTime">Most orders arrive in 2 to 30 minutes. When a network is busy it can take up to an hour. Use Track order to check, or message us on WhatsApp.</p></details>
       <details><summary>Why must my MTN number be verified?</summary><p>Some MTN numbers must be verified before they can receive data from us. If you buy for a number that isn't verified, the data only arrives after it's verified, which takes about 2 weeks. Check your number at the top of this page first. If it isn't verified, tap "Verify it free on WhatsApp" and we'll do it for you.</p></details>
       <details><summary>Can I buy for someone else?</summary><p>Yes. Enter their number instead of yours. Check it carefully before you pay.</p></details>
       <details><summary>I typed the wrong number. Can I get it back?</summary><p>No. Once data is sent to a number, the network can't reverse it. Always check the number twice.</p></details>
@@ -529,6 +537,35 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
       <a class="btn btn-k btn-block" id="afaGo" style="margin-top:16px" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener" hidden>Continue to registration</a>
       <p class="fine" id="buyFine">Secure payment by Paystack. A small fee (about 2%) is added.</p>
       <a class="alt" href="https://smconnect.researchershubgh.com/buy/D2ZVQ8KE6C" target="_blank" rel="noopener">Having trouble? <u>Buy on the store instead</u></a>
+    </section>
+
+    <section class="pane" data-pane="order" hidden>
+      <h3 class="sh-title" id="orderTitle">Order MTN data</h3>
+      <p class="sh-sub" id="orSub"></p>
+      <form id="orderForm" novalidate>
+        <label class="fl" for="orName">Your name</label>
+        <input class="in txt" id="orName" type="text" autocomplete="name" maxlength="40" placeholder="Name on your MoMo" required>
+        <label class="fl" for="orGb">GB you want</label>
+        <select class="in txt" id="orGb"></select>
+        <label class="fl" for="orPhone">MTN number to receive the data</label>
+        <input class="in" id="orPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="0241234567" aria-describedby="orHint" required>
+        <p class="hint" id="orHint" aria-live="polite"></p>
+        <div class="caution stop" id="orCaution" role="alert" hidden>
+          <b id="orCauT"></b><p id="orCauP"></p>
+          <a class="btn btn-wa btn-block" id="orCauWa" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Verify it free on WhatsApp</a>
+          <button type="button" class="cau-any" id="orAny">Order anyway and wait about 2 weeks</button>
+        </div>
+        <button class="btn btn-k btn-block" id="orGo" type="submit">Place my order</button>
+        <p class="fine">Next, you'll see the MoMo number to pay.</p>
+      </form>
+      <div id="orderPay" hidden>
+        <div class="or-pay"><span><small>Amount to send</small><b id="opAmt"></b></span></div>
+        <div class="or-pay"><span><small>MoMo number</small><b id="opNum"></b><small id="opName"></small></span><button type="button" class="btn btn-o" id="opCopy">Copy</button></div>
+        <div class="or-pay"><span><small>Reference</small><b id="opCode"></b></span></div>
+        <p class="fine" style="margin:14px 0">Check that the name matches before you approve. We buy your data after we see your money.</p>
+        <a class="btn btn-wa btn-block" id="opWa" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>I've paid. Tell Seth</a>
+        <button type="button" class="alt" id="opNew" style="width:100%">Order for <u>another number</u></button>
+      </div>
     </section>
 
     <section class="pane" data-pane="bulk" hidden>
@@ -721,6 +758,7 @@ const chev = '<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>';
 
 /* step 1: networks */
 const nets = $("nets"), list = $("list");
+let mtnBy = null; // MTN by order: {momo, name, prices} while the store's MTN limit is finished
 let current = "mtn";
 function renderNets(){
   nets.innerHTML = NETS.map(n => {
@@ -734,6 +772,9 @@ function show(id, user){
   const n = net(id);
   [...nets.children].forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
   $("step2Txt").textContent = n.reg ? "Start registration" : `Choose ${/^(A|MTN)/.test(n.name) ? "an" : "a"} ${n.name} bundle`;
+  const by = id === "mtn" && !!mtnBy;
+  $("orNote").hidden = !by;
+  $("footTxt").textContent = by ? "Tap a bundle to fill in your order. Prices in Ghana cedis." : "Tap a bundle, enter the number and pay. Prices in Ghana cedis.";
   list.innerHTML = n.items.map(([g, p]) => {
     const size = n.reg ? "AFA" : `${g}<small>GB</small>`;
     const pill = n.hot.includes(g) ? '<span class="pill">Popular</span>' : "";
@@ -759,6 +800,7 @@ fetch(BRIDGE + "/packages").then(r => r.json()).then(d => {
     const fresh = d.packages.filter(p => p.network_id === n.nid).map(p => [n.reg ? 0 : p.gb, p.price, p.id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     if (fresh.length) n.items = fresh;
   });
+  if (mtnBy) net("mtn").items = mtnItems();
   renderNets(); show(current);
   renderAgain(); refreshSel();
   if (bkText.value) bkSync();
@@ -805,6 +847,7 @@ function networkHint(){
 buyHint.addEventListener("click", e => { const b = e.target.closest("[data-switch]"); if (b){ sheet.close(); show(b.dataset.switch, true); } });
 function openBuy(id, g){
   const n = net(id), it = item(n, g); if (!it) return;
+  if (id === "mtn" && mtnBy) return openOrder(g);
   sel = {net:id, pid:it[2], g, name: n.reg ? "MTN AFA" : `${n.name} ${g}GB`};
   ev("tap", KEY(id, g));
   $("remindRow").hidden = !pushOK || n.reg || Notification.permission === "denied";
@@ -921,6 +964,79 @@ async function startCheckout(ack){
 $("buyForm").addEventListener("submit", e => { e.preventDefault(); startCheckout({}); });
 $("cauNo").onclick = () => { $("buyCaution").hidden = true; buyPhone.focus(); };
 
+/* MTN by order: the customer leaves an order here, sends the money to Seth's MoMo and he buys the data */
+const orPhone = $("orPhone"), orName = $("orName"), orGb = $("orGb"), orGo = $("orGo"), orHint = $("orHint");
+let orShown = null;
+const mtnItems = () => mtnBy.prices.map(([g, p]) => [g, p, 0]);
+function setMtn(m){
+  if (!m) return;
+  mtnBy = m; net("mtn").items = mtnItems();
+  renderNets(); show(current); renderAgain(); orLastShow();
+  $("introTxt").textContent = "Our MTN limit for this month is finished, so MTN is by order for now. Fill in your order, send the money by MoMo and we'll buy it for you.";
+  $("faqTime").textContent = "MTN is by order for now, so it takes longer than usual. We buy your data after we see your money. If you have any questions about your order, message us on WhatsApp.";
+  if (sheet.open && sel && sel.net === "mtn" && !document.querySelector('[data-pane="buy"]').hidden) openOrder(sel.g);
+}
+function orLastShow(){
+  const o = load("sdh_order", null), on = !!(o && o.code && Date.now() - o.t < 864e5);
+  $("orLast").hidden = !on;
+  if (on) $("orLast").textContent = `Your order ${o.code}: see how to pay ${cedi(o.price)}`;
+}
+$("orLast").onclick = () => { const o = load("sdh_order", null); if (o && canModal){ orderPaid(o); openPane("order", "orderTitle"); } };
+function openOrder(g){
+  ev("tap", KEY("mtn", g));
+  orGb.innerHTML = net("mtn").items.map(i => `<option value="${i[0]}"${i[0] === g ? " selected" : ""}>${i[0]}GB for ${cedi(i[1])}</option>`).join("");
+  $("orderTitle").textContent = "Order MTN data";
+  $("orSub").textContent = "Our MTN limit for this month is finished. Leave your order here and we'll buy it for you.";
+  orName.value = orName.value || load("sdh_name", ""); orPhone.value = orPhone.value || buyPhone.value || saved();
+  [orName, orPhone].forEach(i => i.removeAttribute("aria-invalid"));
+  hint(orHint, DEFAULT_HINT); $("orCaution").hidden = true; $("orderForm").hidden = false; $("orderPay").hidden = true;
+  busy(orGo, false);
+  openPane("order", "orderTitle"); sheet.scrollTop = 0;
+}
+function orderPaid(o){
+  orShown = o;
+  $("orderTitle").textContent = `Order ${o.code} received`;
+  $("orSub").textContent = `MTN ${o.gb}GB to ${fmt(o.phone)}. Now send the money by MoMo.`;
+  $("opAmt").textContent = cedi(o.price); $("opNum").textContent = fmt(o.momo); $("opName").textContent = o.momo_name; $("opCode").textContent = o.code;
+  $("opCopy").textContent = "Copy";
+  $("opWa").href = WA_BASE + encodeURIComponent(`Hello Seth, I have sent ${cedi(o.price)} for order ${o.code}.\n\nName: ${o.name}\nBundle: MTN ${o.gb}GB\nNumber: ${o.phone}`);
+  $("orderForm").hidden = true; $("orderPay").hidden = false;
+}
+bindPhone(orPhone);
+orPhone.addEventListener("input", () => { $("orCaution").hidden = true; hint(orHint, DEFAULT_HINT); });
+orName.addEventListener("input", () => orName.removeAttribute("aria-invalid"));
+async function placeOrder(anyway){
+  const phone = digits(orPhone.value), name = orName.value.trim();
+  const bad = (el, t) => { el.setAttribute("aria-invalid", "true"); hint(orHint, t, "err"); el.focus(); };
+  if (name.length < 2) return bad(orName, "Enter your name");
+  if (phone.length !== 10 || phone[0] !== "0") return bad(orPhone, "Enter the full 10-digit number, e.g. 0241234567");
+  const have = groupOf(phone); if (have && have !== "mtn") return bad(orPhone, `That looks like ${GROUP_NAME[have]} number. This order is for MTN numbers only.`);
+  $("orCaution").hidden = true; hint(orHint, ""); save(phone); store("sdh_name", name);
+  busy(orGo, true, "Checking the number…");
+  let v = null; try { v = await checkNumber(phone); } catch {}
+  if (v && (v.kind === "bad" || v.kind === "wait") && !anyway){
+    busy(orGo, false);
+    $("orCauT").textContent = v.kind === "wait" ? "Verification in progress" : "This number isn't verified yet";
+    $("orCauP").textContent = `Please don't pay yet. The data can only arrive after the number is ${v.kind === "wait" ? "approved" : "verified"}. That takes about 2 weeks.`;
+    $("orCauWa").href = waVerify(phone); $("orCauWa").hidden = v.kind === "wait"; $("orCaution").hidden = false;
+    ($("orCauWa").hidden ? $("orAny") : $("orCauWa")).focus(); return;
+  }
+  busy(orGo, true, "Placing your order…");
+  try {
+    const d = await post("/order", {name, phone, gb: +orGb.value, device: deviceId(), ver: v ? v.kind : "", s: SRC});
+    if (!d.ok) return hint(orHint, d.message || "Your order wasn't placed. Please try again.", "err");
+    const o = {...d, name, t: Date.now()}; store("sdh_order", o); orLastShow(); orderPaid(o); sheet.scrollTop = 0; $("opCopy").focus({preventScroll: true});
+  } catch { hint(orHint, "Connection problem. Check your data and try again.", "err"); }
+  finally { busy(orGo, false); }
+}
+$("orderForm").addEventListener("submit", e => { e.preventDefault(); if (!orGo.getAttribute("aria-busy")) placeOrder(false); });
+$("orAny").onclick = () => placeOrder(true);
+$("opNew").onclick = () => { const g = orShown.gb; orPhone.value = ""; openOrder(g); orPhone.value = ""; };
+$("opCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(orShown.momo); $("opCopy").textContent = "Copied"; }
+  catch { $("opCopy").textContent = "Hold the number to copy"; }
+};
+
 /* buy for many numbers: paste one list, "number GB" on each line. The site works out the network,
    takes out numbers that aren't verified and groups the rest. The store takes one number per
    payment, so each has its own payment and every order stays in Seth's store earnings */
@@ -946,6 +1062,7 @@ function bkParse(text){
       if (!group) return r.out = "We don't know this network";
       if (!g) return r.out = "Write the GB after the number";
       const id = group === "mtn" ? "mtn" : group === "tel" ? "telecel" : /big\s*time/i.test(tail) ? "bigtime" : /i-?share/i.test(tail) || item(net("ishare"), g) ? "ishare" : "bigtime";
+      if (id === "mtn" && mtnBy) return r.out = "MTN is by order for now. Tap an MTN bundle to order";
       const n = net(id), it = item(n, g), key = KEY(id, g);
       if (!it) return r.out = `We don't sell ${g}GB for ${GROUP_NAME[group].replace(/^an? /, "")}`;
       if (seen.has(phone + key)) return r.out = "Already in the list";
@@ -1234,7 +1351,7 @@ function buyAgain(){ const o = lastOrder(); if (!o || !canModal) return; buyPhon
 $("again").onclick = buyAgain;
 function refreshSel(){
   if (!sel || !sheet.open || buyGo.hasAttribute("aria-busy")) return;
-  const it = item(net(sel.net), sel.g); if (!it) return;
+  const it = item(net(sel.net), sel.g); if (!it || (sel.net === "mtn" && mtnBy)) return;
   sel.pid = it[2]; $("shPr").textContent = cedi(it[1]);
   if (!net(sel.net).reg) buyGo.textContent = `Pay ${cedi(it[1])} with MoMo`;
 }
@@ -1275,7 +1392,9 @@ fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => {
   showProof(c.proof);
   setPromo(c.promo);
   if (c.ref_goal){ refGoal = +c.ref_goal; refReward = c.ref_reward || refReward; inviteText(); }
-  const d = c.banner; if (!d || !d.text) return;
+  setMtn(c.mtn);
+  const d = c.mtn ? {text: "MTN monthly limit is finished", b: "mtn", until: 0} : c.banner; if (!d || !d.text) return;
+  if (c.mtn) $("dealEnd").textContent = "Tap to order MTN data from us";
   const btn = $("deal");
   $("dealTxt").textContent = d.text;
   btn.dataset.b = d.b || ""; btn.querySelector(".chev").style.display = d.b ? "" : "none";
@@ -1581,7 +1700,7 @@ sh.addEventListener("touchend", e => {
   sh.style.transition = "transform .2s";
   if (d > 90){ sh.style.transform = "translateY(100%)"; setTimeout(() => sheet.close(), 180); } else sh.style.transform = "";
 });
-addEventListener("pageshow", () => [buyGo, trackGo, verifyGo, giftGo, bkGo].forEach(b => busy(b, false)));
+addEventListener("pageshow", () => [buyGo, trackGo, verifyGo, giftGo, bkGo, orGo].forEach(b => busy(b, false)));
 $("yr").textContent = new Date().getFullYear();
 /* start-up: smart network, buy again, links like ?b=mtn-10 or ?go=track */
 (() => {

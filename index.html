@@ -213,6 +213,24 @@ dialog::backdrop{background:rgba(13,13,13,.55)}
 .sh{background:#fff;border-radius:24px 24px 0 0;padding:8px 18px calc(18px + var(--safe-b));position:relative}
 dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(100%)}}
+/* how-to video that opens first while MTN is by order */
+#vid{width:100%;height:100vh;height:100dvh;max-height:none;margin:0;background:var(--ink);color:#fff}
+#vid[open]{display:flex;flex-direction:column}
+.vd-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 16px;font-weight:700;font-size:17px}
+.vd-top button{min-height:44px;padding:0 6px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.vd-box{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.vd-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vd-tap{position:relative;z-index:2;background:var(--yellow);color:var(--ink);border-radius:999px;min-height:60px;padding:0 28px;font-weight:800;font-size:19px;box-shadow:0 6px 26px rgba(0,0,0,.5)}
+.vd-load{position:relative;z-index:1;text-align:center;background:rgba(13,13,13,.86);border-radius:18px;padding:14px 22px;font-weight:600}
+.vd-load button{display:block;margin:8px auto 0;min-height:44px;font-weight:700;color:var(--yellow);text-decoration:underline;text-underline-offset:3px}
+.vd-steps{position:relative;z-index:3;width:100%;max-width:520px;max-height:100%;overflow:auto;padding:8px 20px;align-self:center}
+.vd-steps h3{font-size:22px;line-height:1.2;margin-bottom:12px;color:var(--yellow)}
+.vd-steps ol{padding-left:24px}.vd-steps li{margin-bottom:10px;font-size:16.5px}
+.vd-bar{height:5px;background:#333}.vd-bar i{display:block;height:100%;width:0;background:var(--yellow)}
+.vd-end{padding:14px 16px calc(14px + var(--safe-b));width:100%;max-width:520px;margin:0 auto}
+.vd-end p{font-size:15px;text-align:center;margin-bottom:12px}
+.vd-end .btn[disabled]{background:#2c2c2c;color:#cfcfcf;box-shadow:none;cursor:default}
+.vd-two{display:flex;justify-content:center;gap:26px;margin-top:4px}.vd-two button{min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .grab{width:44px;height:5px;border-radius:9px;background:#ddd6c0;margin:2px auto 12px}
 .sh-x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#f4f1e6}
 .sh-x svg{width:18px;height:18px}
@@ -560,7 +578,7 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <div class="or-pay"><span><small>Amount to send</small><b id="opAmt"></b></span></div>
         <div id="opNums"></div>
         <div class="or-pay"><span><small>Reference</small><b id="opCode"></b></span></div>
-        <p class="fine" style="margin:14px 0">Check that the name matches before you approve. We buy your data after we see your money.</p>
+        <p class="fine" style="margin:14px 0">Check that the name matches before you approve. Then tap "I've paid". WhatsApp opens with your message ready. Tap send so it comes to Seth. We buy your data after we see your money.</p>
         <a class="btn btn-wa btn-block" id="opWa" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>I've paid. Tell Seth</a>
         <button type="button" class="alt" id="opNew" style="width:100%">Order for <u>another number</u></button>
       </div>
@@ -709,6 +727,25 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
         <button class="btn btn-k btn-block" id="howDone" type="button">Got it</button>
       </div>
     </section>
+  </div>
+</dialog>
+
+<dialog id="vid" aria-labelledby="vdTitle">
+  <div class="vd-top"><span id="vdTitle">Watch this before you order</span><button type="button" id="vdSkip" hidden>Skip</button></div>
+  <div class="vd-box">
+    <video id="vdV" playsinline poster="img/how-to-order.jpg" preload="none" aria-label="How to order MTN data: the steps are also written on the screen"></video>
+    <div class="vd-load" id="vdLoad"><span id="vdPct" role="status">Loading the video…</span><button type="button" id="vdRead" hidden>Slow network? Read the steps</button></div>
+    <button type="button" class="vd-tap" id="vdTap" hidden></button>
+    <div class="vd-steps" id="vdSteps" tabindex="-1" hidden>
+      <h3>We've reached our MTN limit, so you can't pay for MTN on this site for now. Here's how to order:</h3>
+      <ol><li>Tap your MTN bundle.</li><li>Enter your name and the number to receive the data.</li><li>Tap "Place my order".</li><li>No prompt will come. Send the money yourself to the number on the screen. Check the name first and use your order number as the reference.</li><li>Tap "I've paid". WhatsApp opens with your message ready. Tap send so it comes to Seth.</li><li>We buy your data after we see your money.</li></ol>
+    </div>
+  </div>
+  <div class="vd-bar" aria-hidden="true"><i id="vdBar"></i></div>
+  <div class="vd-end">
+    <p id="vdNote" hidden>After you tap "I've paid", WhatsApp opens with your message ready. Tap send so it comes to Seth.</p>
+    <button type="button" class="btn btn-y btn-block" id="vdGo" disabled>Order after the video</button>
+    <div class="vd-two" id="vdTwo" hidden><button type="button" id="vdAgain">Watch again</button><button type="button" id="vdSite">Go to the site</button></div>
   </div>
 </dialog>
 
@@ -1385,6 +1422,75 @@ function showProof(p){
   $("proof").hidden = false;
 }
 
+/* the how-to video: opens first on every visit while MTN is by order. It can't be closed until it has
+   played to the end; someone who finished it on an earlier visit can skip. If it can't load, the steps
+   are shown in writing so nobody is locked out. The file is fetched whole because the host doesn't
+   answer range requests, which iPhones need for a normal video link */
+const VID = "img/how-to-order-1.mp4", vid = $("vid"), vdV = $("vdV");
+let vdFree = false, vdMax = 0;
+function openVid(){
+  if (!canModal || vid.open || vdFree) return;
+  $("vdSkip").hidden = !load("sdh_vid", 0);
+  vid.showModal(); vdLoad();
+}
+async function vdLoad(){
+  const slow = setTimeout(() => $("vdRead").hidden = false, 12000);
+  try {
+    const r = await fetch(VID); if (!r.ok) throw 0;
+    const all = +r.headers.get("content-length") || 0, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;){ const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; if (all) $("vdPct").textContent = `Loading the video… ${Math.min(99, Math.round(got / all * 100))}%`; }
+    if (vdFree) return;
+    vdV.src = URL.createObjectURL(new Blob(parts, {type: "video/mp4"}));
+    vdPlay();
+  } catch { vdText(); }
+  finally { clearTimeout(slow); }
+}
+/* browsers only allow sound after a tap: try with sound, else play silently and offer the sound */
+async function vdPlay(){
+  $("vdLoad").hidden = true;
+  try { vdV.muted = false; await vdV.play(); }
+  catch {
+    if (!vid.open) return;
+    try { vdV.muted = true; await vdV.play(); vdBtn("Tap to hear it"); } catch { vdBtn("Play the video"); }
+  }
+}
+function vdBtn(t){ $("vdTap").textContent = t; $("vdTap").hidden = !t; }
+$("vdTap").onclick = e => {
+  e.stopPropagation();
+  if (vdV.muted){ vdV.muted = false; vdV.currentTime = 0; vdMax = 0; }
+  vdBtn(""); vdV.play().catch(vdText);
+};
+vdV.onclick = () => { if (vdV.muted) return $("vdTap").click(); if (vdV.ended || !vdV.src) return; if (vdV.paused){ vdBtn(""); vdV.play().catch(() => {}); } else { vdV.pause(); vdBtn("Play the video"); } };
+vdV.onerror = () => { if (vdV.src) vdText(); };
+vdV.ontimeupdate = () => {
+  const d = vdV.duration || 0; if (!d) return;
+  if (vdV.currentTime > vdMax + 2 && !vdFree){ vdV.currentTime = vdMax; return; } // no jumping ahead
+  vdMax = Math.max(vdMax, vdV.currentTime);
+  $("vdBar").style.width = vdV.currentTime / d * 100 + "%";
+  if (!vdFree){ const l = Math.max(0, Math.ceil(d - vdV.currentTime)); $("vdGo").textContent = `You can order in 0:${String(l).padStart(2, "0")}`; }
+};
+vdV.onended = () => { store("sdh_vid", 1); vdDone(); };
+function vdDone(){
+  vdFree = true; vdBtn(""); $("vdSkip").hidden = true;
+  $("vdNote").hidden = !$("vdSteps").hidden; $("vdTwo").hidden = false; $("vdAgain").hidden = !vdV.src || !!vdV.error;
+  $("vdGo").disabled = false; $("vdGo").textContent = "Order MTN now";
+}
+function vdText(){ $("vdTitle").textContent = "Read this before you order"; vdV.pause(); vdV.hidden = true; $("vdLoad").hidden = true; vdBtn(""); $("vdSteps").hidden = false; vdDone(); $("vdSteps").focus({preventScroll: true}); }
+function vdClose(){ vdFree = true; vdV.pause(); vid.close(); }
+$("vdRead").onclick = vdText;
+$("vdSkip").onclick = $("vdSite").onclick = vdClose;
+$("vdAgain").onclick = () => { $("vdTitle").textContent = "How to order MTN data"; $("vdSteps").hidden = true; vdV.hidden = false; $("vdNote").hidden = true; vdV.currentTime = 0; vdV.muted = false; vdV.play().catch(() => {}); };
+$("vdGo").onclick = () => {
+  vdClose();
+  const p = document.querySelector('[data-pane="order"]');
+  if (sheet.open && !p.hidden) return;
+  if (sheet.open) sheet.close();
+  show("mtn", true);
+};
+vid.addEventListener("cancel", e => { if (!vdFree) e.preventDefault(); });
+vid.addEventListener("close", () => { if (vdFree) return vdV.pause(); vid.showModal(); if (vdV.src && $("vdTap").hidden) vdV.play().catch(() => vdBtn("Play the video")); });
+document.addEventListener("visibilitychange", () => { if (!vid.open || vdV.ended || !vdV.src || vdV.hidden) return; if (document.hidden) vdV.pause(); else if ($("vdTap").hidden || vdV.muted) vdV.play().catch(() => vdBtn("Play the video")); });
+
 /* deal banner and agent example, set from the owner page */
 let agProfit = 1, promo; // promo: undefined while loading, null when there is none
 fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => {
@@ -1394,6 +1500,7 @@ fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => {
   setPromo(c.promo);
   if (c.ref_goal){ refGoal = +c.ref_goal; refReward = c.ref_reward || refReward; inviteText(); }
   setMtn(c.mtn);
+  if (c.mtn) openVid();
   const d = c.mtn ? {text: "MTN monthly limit is finished", b: "mtn", until: 0} : c.banner; if (!d || !d.text) return;
   if (c.mtn) $("dealEnd").textContent = "Tap to order MTN data from us";
   const btn = $("deal");

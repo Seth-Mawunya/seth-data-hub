@@ -2,7 +2,7 @@
 // even on a weak connection, and shows top-up reminders. Always tries the
 // network first so prices and page updates show straight away. Never touches
 // payment or tracking calls.
-const CACHE = "sdh-v25";
+const CACHE = "sdh-v26";
 const META = "sdh-meta"; // last bundle name and which joke is next
 const BRIDGE = "https://seth-data-hub-bridge.eth--ata--ub--ridge.workers.dev";
 const SHELL = ["./", "manifest.webmanifest", "img/mtn.png", "img/telecel.png", "img/at.png", "icons/icon-192.png", "icons/apple-touch-icon.png", "icons/favicon.png"];
@@ -36,6 +36,10 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return; // bridge, Paystack, fonts: straight to network
   if (url.pathname.endsWith("/admin") || url.pathname.endsWith("/admin.html")) return; // owner page: always live
+  if (url.pathname.endsWith(".mp4")) { // big file: use the saved copy, so it is only downloaded once
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res.status === 200) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })));
+    return;
+  }
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok && !res.redirected) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === "navigate" ? "./" : req, copy)); }

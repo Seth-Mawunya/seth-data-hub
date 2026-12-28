@@ -122,6 +122,16 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
     </section>
 
     <section class="card">
+      <h2>Close the site</h2>
+      <p class="sub" id="cState"></p>
+      <label for="cUntil">Opens again (Ghana time)</label><input class="in" id="cUntil" type="datetime-local">
+      <label for="cNote">Notice for customers</label><textarea class="cap" id="cNote" style="margin-top:0" rows="8" maxlength="1000"></textarea>
+      <div class="msg" id="cMsg" role="status"></div>
+      <div class="btns"><button class="btn btn-o" type="button" id="cOpen">Open now</button><button class="btn btn-k" type="button" id="cSave">Close the site</button></div>
+      <p class="sub" style="margin:6px 0 0">While it's closed, customers see only this notice and a countdown. The site opens by itself when the countdown ends.</p>
+    </section>
+
+    <section class="card">
       <h2>MTN orders</h2>
       <p class="sub" id="oState"></p>
       <div id="oList"></div>
@@ -301,7 +311,7 @@ async function loadStats(){
   if (document.activeElement !== $("rG")) $("rG").value = rc.ref_goal ?? 5;
   if (document.activeElement !== $("rR") && !$("rR").value) $("rR").value = rc.ref_reward || "1GB free";
   renderGifts(d.claims || [], rc.promo);
-  renderOrders(d.orders || []); orderForm(rc.mtn);
+  renderOrders(d.orders || []); orderForm(rc.mtn); closeForm(rc.closed);
   const by = (field, types) => { const m = {}; d.rows.forEach(r => { if (!types.includes(r.type)) return; const k = r[field]; m[k] ||= {tap: 0, pay: 0, view: 0}; m[k][r.type] += r.n; }); return m; };
   const b = by("key", ["tap", "pay"]);
   rows($("top"), Object.entries(b).filter(([k]) => /^(afa|[a-z]+-[\d.]+)$/.test(k)).map(([k, v]) => ({name: label(k), a: v.tap, b: v.pay, s: v.pay * 1000 + v.tap})).sort((x, y) => y.s - x.s).slice(0, 8), ["Taps", "To pay"]);
@@ -425,6 +435,20 @@ $("pOff").onclick = async () => {
     $("pMsg").className = "msg"; $("pMsg").textContent = "Partner card removed.";
   } catch (e) { $("pMsg").className = "msg err"; $("pMsg").textContent = e.message; }
 };
+/* close the whole site until a set time; Ghana time is UTC */
+let cFilled = false;
+const cSay = (t, err) => { $("cMsg").className = "msg" + (err ? " err" : ""); $("cMsg").textContent = t; };
+function closeForm(c){
+  const on = !!(c && c.until > Date.now());
+  $("cState").textContent = on ? "Closed. It opens by itself on " + new Date(c.until).toLocaleString("en-GB", {timeZone: "Africa/Accra", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}) + "." : "Open. Customers can buy as usual.";
+  $("cSave").textContent = on ? "Save" : "Close the site"; $("cOpen").hidden = !on;
+  if (c && !cFilled){ cFilled = true; $("cNote").value = c.note || ""; if (on) $("cUntil").value = new Date(c.until).toISOString().slice(0, 16); }
+}
+async function saveClose(closed, done){
+  try { closeForm((await api("/admin/config", {closed})).config.closed); cSay(done); } catch (e) { cSay(e.message, true); }
+}
+$("cSave").onclick = () => $("cUntil").value ? saveClose({until: Date.parse($("cUntil").value + "Z"), note: $("cNote").value}, "Saved. The site is closed.") : cSay("Pick when the site opens again.", true);
+$("cOpen").onclick = () => saveClose(null, "The site is open.");
 /* MTN orders placed on the site while the store's MTN limit is finished */
 let oFilled = false;
 const oSay = (t, err) => { $("oMsg").className = "msg" + (err ? " err" : ""); $("oMsg").textContent = t; };

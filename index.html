@@ -214,6 +214,24 @@ dialog::backdrop{background:rgba(13,13,13,.55)}
 dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(100%)}}
 /* how-to video that opens first while MTN is by order */
+/* the whole site closed: only the notice shows */
+#shut{display:none}
+.shut body{background:var(--ink)}
+.shut body>:not(#shut){display:none!important}
+.shut #shut{display:flex;flex-direction:column;align-items:center;gap:20px;width:min(520px,100% - var(--gut)*2);min-height:100vh;min-height:100dvh;margin-inline:auto;padding:22px 0 calc(24px + var(--safe-b));color:#fff}
+#shut .mark{background:var(--yellow);color:var(--ink)}
+.st-top{text-align:center;margin-top:auto}
+.st-top h1{font-size:clamp(30px,9vw,42px);line-height:1.1;letter-spacing:-.8px;color:var(--yellow)}
+.st-top p{margin-top:8px;font-size:16.5px}
+.st-clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.st-clock div{background:var(--yellow);color:var(--ink);border-radius:18px;padding:12px 4px 10px;text-align:center}
+.st-clock b{display:block;font-size:clamp(32px,10.5vw,46px);line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.st-clock small{font-size:13px;font-weight:600}
+.st-note{background:var(--cream);color:var(--ink);border-radius:22px;padding:20px 18px;width:100%;font-size:16.5px;line-height:1.55}
+.st-note h2{font-size:23px;line-height:1.2;text-align:center;margin-bottom:12px;color:var(--red)}
+.st-note p+p{margin-top:12px}
+.st-foot{width:100%;margin-bottom:auto;text-align:center}
+.st-foot p{font-size:15px;margin-bottom:10px}
 #vid{width:100%;height:100vh;height:100dvh;max-height:none;margin:0;background:var(--ink);color:#fff}
 #vid[open]{display:flex;flex-direction:column}
 .vd-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 16px;font-weight:700;font-size:17px}
@@ -356,6 +374,18 @@ dialog[open] .sh{animation:up .28s cubic-bezier(.2,.9,.3,1)}
   <symbol id="i-spider" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v5"/><circle cx="12" cy="9" r="2.6" fill="currentColor"/><ellipse cx="12" cy="15.5" rx="3.4" ry="4.2" fill="currentColor"/><path d="M9.6 8 6 4.5 3 6M14.4 8 18 4.5 21 6M9 12 4.5 10.5 2 12.5M15 12l4.5-1.5 2.5 2M9 15.5l-4.5 1-2 3M15 15.5l4.5 1 2 3M10 18.5 7.5 22M14 18.5l2.5 3.5"/></g></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
+
+<section id="shut" aria-labelledby="stTitle">
+  <div class="logo"><span class="mark">SD</span><span>Seth Data Hub</span></div>
+  <div class="st-top"><h1 id="stTitle">We're closed for now</h1><p id="stWhen">We open again on Friday, 1 January 2027</p></div>
+  <div class="st-clock" role="timer" aria-label="Time left until we open"><div><b id="stD">–</b><small id="stDl">days</small></div><div><b id="stH">–</b><small>hours</small></div><div><b id="stM">–</b><small>mins</small></div><div><b id="stS">–</b><small>secs</small></div></div>
+  <div class="st-note"><h2>🚨 🚨 🚨 Notice!</h2><div id="stNote"><p>Good evening, Fam! Sorry for the inconvenience ❤️</p><p>Kindly be informed that both our accounts have reached their monthly limits. As a result, all processing/pending orders will likely be delivered next year, <b>God willing, on Friday, 1st January 2027.</b></p><p>We appreciate your patience, understanding and continued support 🙏</p></div></div>
+  <div class="st-foot"><p>Any question about your order?</p><a class="btn btn-wa btn-block" href="https://wa.me/233206421809" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>Message us on WhatsApp</a></div>
+</section>
+<script>
+/* show the notice before anything else loads, so the shop never flashes. The bridge has the last word (setShut) */
+if (Date.now() < Date.UTC(2027, 0, 1)) document.documentElement.classList.add("shut");
+</script>
 
 <header class="top">
   <div class="wrap bar">
@@ -848,6 +878,7 @@ const saved = () => { try { return localStorage.getItem("sdh_phone") || ""; } ca
 const save = p => { try { localStorage.setItem("sdh_phone", p); } catch {} };
 const digits = v => v.replace(/\D/g, "").slice(0, 10);
 function openPane(name, labelId){
+  if (document.documentElement.classList.contains("shut")) return;
   document.querySelectorAll(".pane").forEach(p => p.hidden = p.dataset.pane !== name);
   sheet.setAttribute("aria-labelledby", labelId);
   sh.style.transform = "";
@@ -1491,9 +1522,43 @@ vid.addEventListener("cancel", e => { if (!vdFree) e.preventDefault(); });
 vid.addEventListener("close", () => { if (vdFree) return vdV.pause(); vid.showModal(); if (vdV.src && $("vdTap").hidden) vdV.play().catch(() => vdBtn("Play the video")); });
 document.addEventListener("visibilitychange", () => { if (!vid.open || vdV.ended || !vdV.src || vdV.hidden) return; if (document.hidden) vdV.pause(); else if ($("vdTap").hidden || vdV.muted) vdV.play().catch(() => vdBtn("Play the video")); });
 
+/* site closed, set from the owner page: only the notice and a countdown show, on the bridge's clock.
+   At zero the page asks the bridge again and loads the shop */
+const shutOn = () => document.documentElement.classList.contains("shut");
+let shutAt = Date.UTC(2027, 0, 1), shutSkew = 0, shutTick = 0;
+function shutHi(t){ const h = new Date(Date.now() + shutSkew).getUTCHours(); return t.replace(/^Good (morning|afternoon|evening)/i, "Good " + (h < 12 ? "morning" : h < 17 ? "afternoon" : "evening")); } // Ghana time is UTC
+function setShut(c){
+  if (!c){ clearInterval(shutTick); document.documentElement.classList.remove("shut"); return false; }
+  if (sheet.open) sheet.close();
+  if (vid.open) vdClose();
+  shutAt = c.until; shutSkew = c.now - Date.now();
+  const day = {timeZone: "Africa/Accra"}, d = new Date(c.until), hm = d.toLocaleTimeString("en-US", {...day, hour: "numeric", minute: "2-digit"});
+  $("stWhen").textContent = "We open again on " + d.toLocaleDateString("en-GB", {...day, weekday: "long", day: "numeric", month: "long", year: "numeric"}).replace(/^(\w+),? /, "$1, ") + (hm.startsWith("12:00") && /AM/i.test(hm) ? "" : " at " + hm);
+  $("stNote").innerHTML = shutHi(c.note).split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\*([^*\n]+)\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`).join("");
+  document.documentElement.classList.add("shut");
+  shutRun();
+  return true;
+}
+function shutRun(){
+  clearInterval(shutTick);
+  const tick = () => {
+    const s = Math.max(0, Math.ceil((shutAt - Date.now() - shutSkew) / 1000)), two = n => String(n).padStart(2, "0");
+    $("stD").textContent = Math.floor(s / 86400); $("stDl").textContent = Math.floor(s / 86400) === 1 ? "day" : "days";
+    $("stH").textContent = two(Math.floor(s % 86400 / 3600)); $("stM").textContent = two(Math.floor(s % 3600 / 60)); $("stS").textContent = two(s % 60);
+    if (s > 0) return;
+    clearInterval(shutTick); $("stTitle").textContent = "Opening now…"; $("stWhen").textContent = "One moment";
+    const open = () => fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => { if (!c.ok) throw 0; if (!c.closed) return location.reload(); $("stTitle").textContent = "We're closed for now"; setShut(c.closed); }).catch(() => setTimeout(open, 3000 + Math.random() * 3000));
+    setTimeout(open, 500 + Math.random() * 4000);
+  };
+  shutTick = setInterval(tick, 1000); tick();
+}
+if (shutOn()) shutRun();
+
 /* deal banner and agent example, set from the owner page */
 let agProfit = 1, promo; // promo: undefined while loading, null when there is none
 fetch(BRIDGE + "/config", {cache: "no-store"}).then(r => r.json()).then(c => {
+  if (!c.ok) throw 0;
+  if (setShut(c.closed)) return;
   if (c.agent_profit != null) agProfit = +c.agent_profit;
   showPartner(c.partner);
   showProof(c.proof);
